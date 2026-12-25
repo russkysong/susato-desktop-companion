@@ -1,0 +1,26 @@
+# Starting values. What you change from the menu or by dragging her is kept in
+# ~/.coding-pet/settings.toml, which wins over this file.
+
+# Which folder under assets/skins/ to draw. Skins are "<character>-<style>".
+skin = "susato-chibi"
+# 1 = Compact (half of the 192×256 artwork). 2 = Full (native size, and the largest).
+sprite_scale = 2
+# Remembered by the tray's Show companion toggle; false hides it across restarts.
+show_enabled = true
+
+# Where the companion parks when pos_x/pos_y are unset: bottom_right, bottom_left, …
+corner = "bottom_right"
+# Keep clear of Cursor's right chat/agent panel (used only without free position).
+margin_x = 400
+margin_y = 16
+# Free position (window top-left), instead of the corner.
+# pos_x = 100
+# pos_y = 100
+
+# Minutes on screen between tea breaks. 0 is off; the menu offers 30, 60 and 120.
+tea_break_minutes = 0
+
+animation_speed_multiplier = 1.0
+always_on_top = true
+click_through = true
+debug = false

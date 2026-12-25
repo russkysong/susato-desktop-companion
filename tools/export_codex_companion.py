@@ -1,0 +1,63 @@
+"""Package the current Susato frames for native Codex: python -m tools.export_codex_companion."""
+from pathlib import Path
+import argparse
+import json
+
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QImage, QPainter
+
+from app.character.animation import AnimationCatalog, PROJECT_ROOT, skin_catalog_path
+
+# Native Codex v1 row order and required frame counts.
+ROWS = (("idle/cream", 6), ("walk_right", 8), ("walk_left", 8), ("idle/happy", 4),
+        ("idle/happy", 5), ("failed", 8), ("failed", 6), ("thinking", 6), ("thinking", 6))
+
+
+def export_codex_companion(output: Path) -> Path:
+    catalog = AnimationCatalog.load(skin_catalog_path("susato-chibi"))
+    atlas = QImage(1536, 1872, QImage.Format.Format_ARGB32)
+    atlas.fill(Qt.GlobalColor.transparent)
+    painter = QPainter(atlas)
+    for row, (mood, count) in enumerate(ROWS):
+        name, _, variant = mood.partition("/")
+        if variant:
+            clip = next((c for c in catalog.variants_for(name) if c.variant == variant), None)
+        else:
+            clip = catalog.resolve(name)
+        if clip is None or not clip.frames:
+            raise ValueError(f"Missing Susato clip: {mood}")
+        # ponytail: reuse concern for waiting and reading for review; draw distinct poses if needed.
+        for column in range(count):
+            # Sample evenly; a walk or a long film skips its way in, which Codex would loop.
+            start = clip.loop_start if mood.startswith("walk") or clip.exit_at else 0
+            end = clip.loop_end or len(clip.frames)  # a walk's trailing stop frames are not part of the loop
+            index = start + column * (end - start) // count
+            frame = QImage(str(clip.frames[index]))
+            if frame.isNull():
+                raise ValueError(f"Unreadable Susato frame: {clip.frames[index]}")
+            if clip.mirror:
+                frame = frame.flipped(Qt.Orientation.Horizontal)
+            frame = frame.scaled(120, 160, Qt.AspectRatioMode.KeepAspectRatio,
+                                 Qt.TransformationMode.SmoothTransformation)
+            # She lifts and lands, smiling, for Codex's completion jump.
+            lift = (0, 12, 24, 12, 0)[column] if row == 4 else 0
+            painter.drawImage(column * 192 + (192 - frame.width()) // 2,
+                              row * 208 + 40 - lift, frame)
+    painter.end()
+    output.mkdir(parents=True, exist_ok=True)
+    if not atlas.save(str(output / "spritesheet.png")):
+        raise OSError("Could not save Susato spritesheet")
+    manifest = output / "pet.json"
+    manifest.write_text(json.dumps({
+        "id": "susato", "displayName": "Susato",
+        "description": "Susato Mikotoba — desktop companion; cream ribbon, smaller-head chibi",
+        "spriteVersionNumber": 1, "spritesheetPath": "spritesheet.png",
+    }, indent=2) + "\n", encoding="utf-8")
+    return manifest
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output", nargs="?", type=Path,
+                        default=PROJECT_ROOT / "assets" / "codex" / "susato")
+    print(export_codex_companion(parser.parse_args().output.expanduser()))

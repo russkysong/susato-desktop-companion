@@ -1,0 +1,26 @@
+.venv/
+venv/
+__pycache__/
+.DS_Store
+.env
+.env.*
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+*.app
+
+# Local test and tool output
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+*.log
+
+# Capcom game sprites — never commit these
+assets/raw_private/**
+assets/sources/susato-refs/
+!assets/raw_private/.gitkeep
