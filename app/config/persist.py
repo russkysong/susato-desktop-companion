@@ -31,10 +31,6 @@ def _update_toml_value(path: Path, key: str, value: str | int | bool) -> None:
     _write_whole(path, text + suffix + f'{key} = {encoded}\n')
 
 
-def update_toml_string(path: Path, key: str, value: str) -> None:
-    _update_toml_value(path, key, value)
-
-
 def update_toml_int(path: Path, key: str, value: int) -> None:
     _update_toml_value(path, key, value)
 
@@ -49,10 +45,6 @@ def persist_scale(scale: int, path: Path | None = None) -> None:
 
 def persist_tea_break(minutes: int, path: Path | None = None) -> None:
     update_toml_int(path or settings.SAVED_SETTINGS_PATH, "tea_break_minutes", minutes)
-
-
-def persist_skin(skin: str, path: Path | None = None) -> None:
-    update_toml_string(path or settings.SAVED_SETTINGS_PATH, "skin", skin)
 
 
 def persist_position(pos_x: int, pos_y: int, path: Path | None = None) -> None:

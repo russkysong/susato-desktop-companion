@@ -36,7 +36,7 @@ def test_load_settings_reads_toml_and_clamps_scale(tmp_path: Path):
                 "margin_x = 4",
                 "done_seconds = 3",  # from an older version; ignored
                 "debug = true",
-                'skin = "kay-chibi"',
+                'skin = "first-skin"',
                 "show_enabled = false",
                 "pos_x = 42",
                 "pos_y = 99",
@@ -50,7 +50,7 @@ def test_load_settings_reads_toml_and_clamps_scale(tmp_path: Path):
     assert settings.margin_x == 4
     assert settings.margin_y == 16
     assert settings.debug is True
-    assert settings.skin == "kay-chibi"
+    assert settings.skin == "first-skin"
     assert settings.show_enabled is False
     assert settings.pos_x == 42
     assert settings.pos_y == 99

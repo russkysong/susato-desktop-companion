@@ -248,7 +248,6 @@ with tempfile.TemporaryDirectory() as folder:
             assert companion.overlay.isVisible()
             menu.button("Compact size").click()  # starts compact
             assert companion.settings.sprite_scale == 2
-            companion.set_skin("susato-chibi")
             companion.tick()
             companion._on_position_changed(100, 100)
             assert companion.settings.pos_x == 100

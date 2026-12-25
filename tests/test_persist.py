@@ -4,22 +4,22 @@ import tomllib
 import pytest
 
 from app.config import settings
-from app.config.persist import persist_position, persist_show_enabled, persist_skin, update_toml_string
+from app.config.persist import _update_toml_value, persist_position, persist_show_enabled
 
 
-def test_update_toml_string_replaces_existing_key(tmp_path: Path):
+def test_update_replaces_existing_key(tmp_path: Path):
     path = tmp_path / "settings.toml"
-    path.write_text('skin = "kay-chibi"\ncorner = "bottom_right"\n', encoding="utf-8")
-    update_toml_string(path, "skin", "yuni-chibi")
+    path.write_text('skin = "first-skin"\ncorner = "bottom_right"\n', encoding="utf-8")
+    _update_toml_value(path, "skin", "second-skin")
     text = path.read_text(encoding="utf-8")
-    assert 'skin = "yuni-chibi"' in text
+    assert 'skin = "second-skin"' in text
     assert 'corner = "bottom_right"' in text
 
 
-def test_persist_skin_appends_when_missing(tmp_path: Path):
+def test_update_appends_when_missing(tmp_path: Path):
     path = tmp_path / "settings.toml"
     path.write_text("debug = false\n", encoding="utf-8")
-    persist_skin("susato-chibi", path)
+    _update_toml_value(path, "skin", "susato-chibi")
     assert 'skin = "susato-chibi"' in path.read_text(encoding="utf-8")
 
 
@@ -40,7 +40,7 @@ def test_persist_position_writes_and_updates_ints(tmp_path: Path):
 def test_persist_handles_inline_comments_and_escaped_strings(tmp_path: Path):
     path = tmp_path / "settings.toml"
     path.write_text('skin = "susato-chibi" # favorite\npos_x = 10 # left\npos_y = 20\n')
-    persist_skin('quoted "companion" \\ skin', path)
+    _update_toml_value(path, "skin", 'quoted "companion" \\ skin')
     persist_position(30, 40, path)
     data = tomllib.loads(path.read_text())
     assert data["skin"] == 'quoted "companion" \\ skin'

@@ -27,19 +27,6 @@ def test_chroma_key_makes_magenta_transparent():
     assert keyed.pixelColor(1, 0).red() == 40
 
 
-def test_crop_frame_keys_magenta_in_selection():
-    from app.rendering.sprite_renderer import crop_frame
-
-    sheet = QImage(4, 2, QImage.Format.Format_ARGB32)
-    sheet.fill(QColor(182, 0, 124, 255))
-    sheet.setPixelColor(1, 1, QColor(10, 20, 30, 255))
-    cropped = crop_frame(sheet, 1, 1, 2, 1)
-    assert cropped.width() == 2
-    assert cropped.height() == 1
-    assert cropped.pixelColor(0, 0).red() == 10
-    assert cropped.pixelColor(1, 0).alpha() == 0
-
-
 def test_2x_frames_show_at_the_same_size_as_1x():
     from app.rendering.sprite_renderer import image_display_size, scale_frame
 

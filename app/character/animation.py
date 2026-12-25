@@ -33,18 +33,6 @@ def skin_catalog_path(skin: str) -> Path:
     return skin_dir(skin) / CATALOG_FILENAME
 
 
-def available_skins() -> list[str]:
-    """Skin folder names under assets/skins/ that have animations.json."""
-    if not SKINS_ROOT.is_dir():
-        return []
-    names = [
-        path.name
-        for path in sorted(SKINS_ROOT.iterdir())
-        if path.is_dir() and (path / CATALOG_FILENAME).is_file()
-    ]
-    return names
-
-
 @dataclass(frozen=True)
 class Anchor:
     x: float = 0.5
@@ -697,59 +685,3 @@ class AnimationPlayer:
         if self._clip is None or not self._clip.frames:
             return None
         return self._clip.frames[self._index]
-
-
-def _relative_posix(path: Path, root: Path) -> str:
-    try:
-        return path.resolve().relative_to(root.resolve()).as_posix()
-    except ValueError:
-        return path.resolve().as_posix()
-
-
-def append_exported_frame(
-    catalog_path: Path,
-    animation_name: str,
-    frame_path: Path,
-    root: Path,
-    source_rect: dict[str, int] | None = None,
-    fps: float | None = None,
-) -> None:
-    if catalog_path.is_file():
-        with catalog_path.open(encoding="utf-8") as handle:
-            data = json.load(handle)
-    else:
-        data = {
-            "version": 1,
-            "skin": "pixel",
-            "chroma_key": [182, 0, 124],
-            "animations": {},
-        }
-    animations = data.setdefault("animations", {})
-    clip = animations.get(animation_name)
-    if not isinstance(clip, dict):
-        clip = {
-            "frames": [],
-            "fps": 8 if fps is None else fps,
-            "loop": True,
-            "anchor": {"x": 0.5, "y": 1.0},
-        }
-        animations[animation_name] = clip
-    if fps is not None:
-        clip["fps"] = fps
-    clip.setdefault("loop", True)
-    clip.setdefault("anchor", {"x": 0.5, "y": 1.0})
-    # Prefer writing into variants.a when the clip already uses variants.
-    target = clip
-    variants = clip.get("variants")
-    if isinstance(variants, dict):
-        target = variants.setdefault(
-            "a",
-            {"frames": [], "fps": clip.get("fps", 8), "loop": True},
-        )
-    frames = target.setdefault("frames", [])
-    entry: str | dict = _relative_posix(frame_path, root)
-    if source_rect is not None:
-        entry = {"file": entry, "source_rect": source_rect}
-    frames.append(entry)
-    catalog_path.parent.mkdir(parents=True, exist_ok=True)
-    catalog_path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")

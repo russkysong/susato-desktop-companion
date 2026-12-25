@@ -149,28 +149,13 @@ def test_menu_refreshes_controls_when_reopened():
     _ = app
 
 
-def test_removed_skin_cannot_replace_susato(tmp_path: Path):
-    app = QApplication.instance() or QApplication([])
-    companion = Companion(Settings(state_dir=tmp_path, skin="susato-chibi"))
-    companion._frame_timer.stop()
-    companion._focus_timer.stop()
-    assert companion.settings.skin == "susato-chibi"
-    companion.set_skin("removed-skin")
-    assert companion.settings.skin == "susato-chibi"
-    assert companion.catalog.resolve("idle") is not None
-    if companion.tray is not None:
-        companion.tray.hide()
-    companion.overlay.close()
-    _ = app
-
-
-def test_toggle_debug_and_scale_update_runtime_settings(tmp_path: Path):
+def test_debug_and_scale_update_runtime_settings(tmp_path: Path):
     app = QApplication.instance() or QApplication([])
     companion = Companion(Settings(state_dir=tmp_path))
     companion._frame_timer.stop()
     companion._focus_timer.stop()
     assert companion.settings.debug is False
-    companion.toggle_debug()
+    companion.apply_settings(debug=True)
     assert companion.settings.debug is True
     assert companion.overlay.settings.debug is True
     companion.set_scale(2)
@@ -203,7 +188,7 @@ def test_show_companion_off_hides_everywhere(tmp_path: Path):
     companion.poll_focus()
     assert companion.overlay.isVisible()
 
-    companion.toggle_show()
+    companion.set_show_enabled(False)
     assert companion._show_enabled is False
     assert not companion.overlay.isVisible()
 

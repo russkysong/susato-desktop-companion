@@ -1,7 +1,6 @@
 {
   "version": 1,
   "skin": "susato-chibi",
-  "source": "Game-reference Susato chibi, pale cream ribbon, smaller head",
   "chroma_key": null,
   "animations": {
     "idle": {

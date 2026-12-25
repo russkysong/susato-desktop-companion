@@ -15,8 +15,8 @@ from PySide6.QtCore import QLockFile, QPoint, Qt, QTimer
 from PySide6.QtGui import QColor, QIcon, QImage
 from PySide6.QtWidgets import QApplication
 
-from app.character.animation import AnimationCatalog, AnimationClip, AnimationPlayer, available_skins, skin_catalog_path
-from app.config.persist import persist_position, persist_scale, persist_show_enabled, persist_skin, persist_tea_break
+from app.character.animation import AnimationCatalog, AnimationClip, AnimationPlayer, skin_catalog_path
+from app.config.persist import persist_position, persist_scale, persist_show_enabled, persist_tea_break
 from app.config.settings import STATE_DIR, Settings, clamp_sprite_scale, load_settings
 from app.companion.wander import IdleWander, ScreenBounds
 from app.platform.activity import hold_animation_activity
@@ -707,9 +707,6 @@ class Companion:
             logger.warning("Could not persist Show companion setting")
         self.poll_focus()
 
-    def toggle_show(self) -> None:
-        self.set_show_enabled(not self._show_enabled)
-
     def _on_position_changed(self, pos_x: int, pos_y: int) -> None:
         width, height = self._sprite_size()
         point = QPoint(pos_x + width // 2, pos_y + height // 2)
@@ -730,9 +727,6 @@ class Companion:
         except OSError:
             logger.warning("Could not persist pos_x=%s pos_y=%s", left, top)
 
-    def toggle_debug(self) -> None:
-        self.apply_settings(debug=not self.settings.debug)
-
     def set_scale(self, scale: int) -> None:
         scale = clamp_sprite_scale(scale)
         if scale == self.settings.sprite_scale:
@@ -744,21 +738,6 @@ class Companion:
             logger.warning("Could not persist sprite scale")
         if self.overlay.isVisible():
             self._present()
-
-    def set_skin(self, skin: str) -> None:
-        if skin == self.settings.skin:
-            return
-        if skin not in available_skins():
-            logger.warning("Unknown skin %r", skin)
-            return
-        self.catalog = AnimationCatalog.load(skin_catalog_path(skin))
-        self.player = AnimationPlayer(self.catalog)
-        self.apply_settings(skin=skin)
-        try:
-            persist_skin(skin)
-        except OSError:
-            logger.warning("Could not persist skin=%s", skin)
-        self.player.play(IDLE)
 
     def quit_app(self) -> None:
         self._frame_timer.stop()

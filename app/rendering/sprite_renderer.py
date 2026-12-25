@@ -53,17 +53,6 @@ def apply_chroma_key(
     return keyed
 
 
-def crop_frame(
-    sheet: QImage,
-    x: int,
-    y: int,
-    width: int,
-    height: int,
-    chroma: tuple[int, int, int] = DEFAULT_CHROMA_KEY,
-) -> QImage:
-    return apply_chroma_key(sheet.copy(x, y, width, height), chroma)
-
-
 def scale_frame(image: QImage, sprite_scale: int) -> QImage:
     """The frame at its display size, keeping its pixel ratio (crisp on Retina)."""
     ratio = max(image.devicePixelRatio(), 1.0)

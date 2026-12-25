@@ -10,7 +10,7 @@ show_enabled = true
 
 # Where the companion parks when pos_x/pos_y are unset: bottom_right, bottom_left, …
 corner = "bottom_right"
-# Keep clear of Cursor's right chat/agent panel (used only without free position).
+# Distance from the screen edges (used only without free position).
 margin_x = 400
 margin_y = 16
 # Free position (window top-left), instead of the corner.

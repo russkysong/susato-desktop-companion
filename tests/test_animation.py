@@ -197,8 +197,8 @@ def test_null_chroma_key_disables_keying(tmp_path: Path):
 def test_skin_catalog_path_is_self_contained():
     from app.character.animation import SKINS_ROOT, skin_catalog_path
 
-    path = skin_catalog_path("kay-chibi")
-    assert path == SKINS_ROOT / "kay-chibi" / "animations.json"
+    path = skin_catalog_path("first-skin")
+    assert path == SKINS_ROOT / "first-skin" / "animations.json"
     assert SKINS_ROOT.name == "skins"
     assert SKINS_ROOT.parent.name == "assets"
 
@@ -372,8 +372,8 @@ def test_susato_keeps_the_cream_design_across_mood_changes():
 
 
 def test_susato_is_the_only_installed_skin():
-    from app.character.animation import available_skins
-    assert available_skins() == ["susato-chibi"]
+    from app.character.animation import SKINS_ROOT
+    assert [path.parent.name for path in SKINS_ROOT.glob("*/animations.json")] == ["susato-chibi"]
 
 
 def test_catalog_reads_pixel_ratio(tmp_path):
