@@ -52,6 +52,15 @@ GREETING_SMILE_S = 3.0
 HIDE_HOUR_S = 3600.0
 TEA_BREAK_S = 60.0
 TEA_POSES = ("tea", "sit")
+# Minutes of work -> minutes of tea. She waits for a click before the tea and
+# before the next round; the longer choices are only a reminder to rest.
+FOCUS_TEA = {25: 5, 50: 10}
+# How often she picks each while you work, and the shorter rest in between.
+WORK_MOMENTS = {"reading": 8, "think": 5, "sit": 3, "yawn": 1, "bigyawn": 1, "concern": 1}
+WORK_GAP_S = (4.0, 9.0)
+POSE_GAP_S = 3.0
+WORK, TIME_UP, TEA, READY = "work", "time up", "tea", "ready"
+WAITING_POSES = {TIME_UP: ("surprised", "delighted"), READY: ("determined",)}
 PID_PATH = STATE_DIR / "pet.pid"
 logger = logging.getLogger("desktop_companion")
 
@@ -114,7 +123,9 @@ class Companion:
         self._smile_left = 0.0
         self._tea_wait = self.settings.tea_break_minutes * 60.0
         self._tea_left = 0.0
+        self._tea_phase = WORK
         self._tea_poses = 0
+        self._pose_gap = 0.0
         self._menu = None
         self._fps = 0.0
         self._fps_frames = 0
@@ -302,15 +313,19 @@ class Companion:
         self._idle_moment_cd = max(0.0, self._idle_moment_cd - dt)
         if self._idle_moment_cd > 0:
             return
-        self._idle_moment_cd = self._moment_rng.uniform(*MOMENT_GAP_S)
+        focus = self.settings.tea_break_minutes in FOCUS_TEA
+        self._idle_moment_cd = self._moment_rng.uniform(*(WORK_GAP_S if focus else MOMENT_GAP_S))
         moments = self.catalog.moments_for(IDLE)
-        if self.settings.tea_break_minutes:
+        if focus:
+            moments = [m for m in moments if m in WORK_MOMENTS]
+        elif self.settings.tea_break_minutes:
             # Tea then only ever means a break.
             moments = [m for m in moments if m != "tea"]
         if not moments:
             return
         choices = [m for m in moments if m != self._last_moment] or moments
-        moment = self._moment_rng.choice(choices)
+        weights = [WORK_MOMENTS[m] if focus else 1 for m in choices]
+        moment = self._moment_rng.choices(choices, weights)[0]
         self._last_moment = moment
         self._requested = moment
 
@@ -357,7 +372,7 @@ class Companion:
             if self._smile_left == 0:
                 self._requested = self.catalog.rest_variant(IDLE)
             return
-        if self._tea_left > 0:
+        if self._tea_phase != WORK:
             return
         self._tick_wander(dt)
         if self._wander is not None and self._wander._target_x is not None:
@@ -375,26 +390,67 @@ class Companion:
             self._requested = None
 
     def _tick_tea(self, dt: float) -> None:
-        """Count time on screen; when it is up she spends a minute on tea and sitting."""
-        if not self.settings.tea_break_minutes:
+        """Count time on screen and act out where the round is: work, time up, tea, ready."""
+        minutes = self.settings.tea_break_minutes
+        if not minutes:
             return
-        if self._tea_left <= 0:
+        focus = minutes in FOCUS_TEA
+        if self._tea_phase == WORK:
             self._tea_wait -= dt
             if self._tea_wait <= 0:
-                self._tea_wait = self.settings.tea_break_minutes * 60.0
-                self._tea_left = TEA_BREAK_S
+                self._tea_wait = minutes * 60.0
+                if focus:
+                    self._wait_for_click(TIME_UP)
+                else:
+                    self._start_tea(TEA_BREAK_S)
             return
-        self._tea_left = max(0.0, self._tea_left - dt)
-        if self._tea_left == 0 or self._requested or self._smile_left > 0 or self.player.in_moment:
+        if self._tea_phase == TEA:
+            self._tea_left = max(0.0, self._tea_left - dt)
+            if self._tea_left == 0:
+                if focus:
+                    self._wait_for_click(READY)
+                else:
+                    self._tea_phase = WORK
+                return
+        if self._requested or self._smile_left > 0 or self.player.in_moment:
+            self._pose_gap = POSE_GAP_S if focus else 0.0
             return
-        poses = [pose for pose in TEA_POSES if pose in self.catalog.moments_for(IDLE)]
-        if poses:
+        self._pose_gap -= dt
+        if self._pose_gap > 0:
+            return
+        if self._tea_phase in WAITING_POSES:
+            self._requested = self._moment_rng.choice(WAITING_POSES[self._tea_phase])
+        else:
+            poses = TEA_POSES[:1] if focus else TEA_POSES
             self._requested = poses[self._tea_poses % len(poses)]
             self._tea_poses += 1
+
+    def _wait_for_click(self, phase: str) -> None:
+        self._tea_phase = phase
+        # At once: a book or a cup may otherwise keep her for a minute.
+        self._smile_left = 0.0
+        self._requested = self._moment_rng.choice(WAITING_POSES[phase])
+
+    def _start_tea(self, seconds: float) -> None:
+        self._tea_phase = TEA
+        self._tea_left = seconds
+        self._pose_gap = 0.0
+
+    def tea_note(self) -> str:
+        """Where the round is, for the menu."""
+        minutes = self.settings.tea_break_minutes
+        if minutes not in FOCUS_TEA:
+            return {0: "Off", 60: "1 hour", 120: "2 hours"}.get(minutes, f"{minutes} min")
+        if self._tea_phase == WORK:
+            return f"{math.ceil(self._tea_wait / 60)} min left"
+        if self._tea_phase == TEA:
+            return f"Tea, {math.ceil(self._tea_left / 60)} min"
+        return "Click her"
 
     def set_tea_break(self, minutes: int) -> None:
         self._tea_wait = minutes * 60.0
         self._tea_left = 0.0
+        self._tea_phase = WORK
         self.apply_settings(tea_break_minutes=minutes)
         try:
             persist_tea_break(minutes)
@@ -402,7 +458,14 @@ class Companion:
             logger.warning("Could not persist the tea break")
 
     def greet(self) -> None:
-        """A click: she smiles for a moment."""
+        """A click: she smiles for a moment, or goes on with the round if she is waiting."""
+        if self._tea_phase == TIME_UP:
+            self._start_tea(FOCUS_TEA[self.settings.tea_break_minutes] * 60.0)
+            self.play_motion("tea")
+            return
+        if self._tea_phase == READY:
+            self._tea_phase = WORK
+            self._requested = None
         if self._requested is not None or self._smile_left > 0:
             return
         self.play_motion("happy")
@@ -592,6 +655,7 @@ class Companion:
             hidden_until=self.hidden_until,
             set_tea_break=self.set_tea_break,
             tea_break=lambda: self.settings.tea_break_minutes,
+            tea_note=self.tea_note,
             set_login=self.set_login,
             login_enabled=login_enabled,
             login_available=login_available,

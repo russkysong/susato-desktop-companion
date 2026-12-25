@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from PySide6.QtCore import QPoint, Qt
+from PySide6.QtCore import QPoint, QRect, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
@@ -42,10 +42,9 @@ def test_every_control_works(companion, panel):
     panel.callbacks = companion._tray_callbacks()
     panel.popup(QPoint(300, 0))
     assert panel.isVisible() and panel.width() == WIDTH
-    assert not panel.button("Walk").isVisible()  # pictures unfold from Motions
-    closed = panel.sizeHint().height()
+    assert not panel.button("Walk").isVisible()  # pictures open from Motions
     panel.button("Motions").click()
-    assert panel.sizeHint().height() > closed
+    assert panel.button("Walk").isVisible()
     for motion in MOTIONS:
         assert not panel.button(motion.label).isHidden()
         panel.button(motion.label).click()
@@ -85,16 +84,39 @@ def test_escape_closes_and_panel_stays_on_screen(panel):
     assert not panel.isVisible()
 
 
-def test_open_motions_still_leave_quit_on_a_short_screen(panel):
+@pytest.mark.parametrize("edge", ["left", "right"])
+def test_motions_open_beside_the_menu_without_moving_it(panel, edge):
     screen = QApplication.primaryScreen().availableGeometry()
-    panel.popup(QPoint(300, 0))
-    assert panel._portrait_shown
+    panel.popup(QPoint(getattr(screen, edge)(), 0))
+    menu = panel._content
+    corner, size = menu.mapToGlobal(QPoint(0, 0)), menu.size()
     panel.button("Motions").click()
-    assert panel._portrait_shown == (panel.height() <= screen.height() - 12 and panel.height() > 800)
-    assert panel.height() <= 911
+    assert menu.mapToGlobal(QPoint(0, 0)) == corner and menu.size() == size
+    first, second = panel._cards()
+    assert second.size() == panel._pictures.sizeHint() and panel.rect().contains(second)
+    assert (second.left() > first.right()) if edge == "left" else (second.right() < first.left())
+    assert panel.height() == size.height()  # the pictures never make the menu taller
     assert screen.contains(panel.geometry())
     panel.button("Motions").click()
-    assert panel._portrait_shown  # she comes back when the pictures fold away
+    assert menu.mapToGlobal(QPoint(0, 0)) == corner and panel.width() == WIDTH
+
+
+def test_motions_open_away_from_her(panel):
+    screen = QApplication.primaryScreen().availableGeometry()
+    her = QRect(screen.right() - 100, screen.bottom() - 160, 96, 128)
+    panel.popup_beside(her)
+    panel.button("Motions").click()
+    assert not panel.geometry().intersects(her)
+
+
+def test_a_click_between_the_cards_closes_it(panel):
+    panel.popup(QPoint(0, 0))
+    panel.button("Motions").click()
+    QTest.mouseClick(panel, Qt.MouseButton.LeftButton, pos=QPoint(WIDTH + 100, 2))
+    assert not panel.isVisible()
+    panel._hidden_at = 0.0
+    panel.popup(QPoint(0, 0))
+    assert panel.width() == WIDTH  # the motions start closed
 
 
 def test_both_menus_list_the_same_rows_in_the_same_order(companion, panel):

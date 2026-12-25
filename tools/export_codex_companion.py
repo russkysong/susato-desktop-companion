@@ -2,6 +2,7 @@
 from pathlib import Path
 import argparse
 import json
+import math
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QImage, QPainter
@@ -15,10 +16,13 @@ ROWS = (("idle/cream", 6), ("walk_right", 8), ("walk_left", 8), ("idle/giggle", 
 # Codex loops each row in about a second, so these rows keep to the heart of the motion.
 PICKS = {
     "idle/giggle": (37, 62, 100, 150),
-    "idle/delighted": (17, 26, 61, 87, 122),
+    "idle/delighted": (29, 36, 42, 48, 54),  # she parts her hands, claps and sways back
+    "failed": (30, 42, 54, 66, 76, 90, 102, 114),
     "idle/surprised": (50, 60, 70, 80, 90, 30),
     "thinking/chin": (115, 153, 190, 227, 264, 301),
 }
+
+SWAY = {"failed": 2.5}  # px at her head; the film itself is almost still
 
 
 def export_codex_companion(output: Path) -> Path:
@@ -26,6 +30,7 @@ def export_codex_companion(output: Path) -> Path:
     atlas = QImage(1536, 1872, QImage.Format.Format_ARGB32)
     atlas.fill(Qt.GlobalColor.transparent)
     painter = QPainter(atlas)
+    painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
     for row, (mood, count) in enumerate(ROWS):
         name, _, variant = mood.partition("/")
         if variant:
@@ -46,10 +51,12 @@ def export_codex_companion(output: Path) -> Path:
                 frame = frame.flipped(Qt.Orientation.Horizontal)
             frame = frame.scaled(120, 160, Qt.AspectRatioMode.KeepAspectRatio,
                                  Qt.TransformationMode.SmoothTransformation)
-            # She lifts and lands, clapping, for Codex's completion jump.
-            lift = (0, 12, 24, 12, 0)[column] if row == 4 else 0
-            painter.drawImage(column * 192 + (192 - frame.width()) // 2,
-                              row * 208 + 40 - lift, frame)
+            lean = SWAY.get(mood, 0) * math.sin(math.tau * column / count) / frame.height()
+            painter.save()
+            painter.translate(column * 192 + (192 - frame.width()) // 2, row * 208 + 40 + frame.height())
+            painter.shear(-lean, 0)
+            painter.drawImage(0, -frame.height(), frame)
+            painter.restore()
     painter.end()
     output.mkdir(parents=True, exist_ok=True)
     if not atlas.save(str(output / "spritesheet.png")):

@@ -19,8 +19,3 @@ build/
 htmlcov/
 coverage.xml
 *.log
-
-# Capcom game sprites — never commit these
-assets/raw_private/**
-assets/sources/susato-refs/
-!assets/raw_private/.gitkeep

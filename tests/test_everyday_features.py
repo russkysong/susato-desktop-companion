@@ -14,7 +14,7 @@ from PySide6.QtWidgets import QApplication
 import app.main as main_module
 from app.config import persist
 from app.config.settings import Settings, load_settings
-from app.main import HIDE_HOUR_S, TEA_BREAK_S, Companion
+from app.main import FOCUS_TEA, HIDE_HOUR_S, TEA_BREAK_S, TIME_UP, WAITING_POSES, WORK_MOMENTS, Companion
 from app.platform import login
 from app.rendering.menu_panel import MenuPanel
 import install
@@ -98,9 +98,9 @@ def test_one_section_unfolds_at_a_time(companion):
     panel = MenuPanel(companion._tray_callbacks(), lambda: None)
     panel.popup(QPoint(300, 0))
     panel.button("Tea break").click()
-    assert panel.button("Every hour").isVisible()
+    assert panel.button("Tea every hour").isVisible()
     panel.button("Motions").click()
-    assert panel.button("Walk").isVisible() and not panel.button("Every hour").isVisible()
+    assert panel.button("Walk").isVisible() and not panel.button("Tea every hour").isVisible()
     panel.hide()
 
 
@@ -141,6 +141,66 @@ def test_tea_break_has_her_sit_with_tea_for_a_minute_then_carry_on(companion):
     assert companion._tea_left == 0 and companion._tea_wait == 30 * 60
     _run(companion, 60)  # finish the pose she is in
     assert "tea" not in _run(companion, 300)  # otherwise tea would not mean a break
+
+
+def _on_screen_tea(companion) -> set[str]:
+    return set(_run(companion, 60)) - {"cream"}
+
+
+@pytest.mark.parametrize("work, tea", FOCUS_TEA.items())
+def test_a_focus_round_waits_for_a_click_at_each_turn(companion, work, tea):
+    companion.set_tea_break(work)
+    assert companion.tea_note() == f"{work} min left"
+    seen = set(_run(companion, work * 60 - 1))
+    assert seen <= {"cream", "happy", "seiza", "walk_right", "walk_left", *WORK_MOMENTS}
+    assert {"reading", "think"} <= seen
+
+    _run(companion, 15)  # she puts her book down first
+    assert companion.tea_note() == "Click her"
+    waiting = _on_screen_tea(companion) | _on_screen_tea(companion)
+    assert waiting and waiting <= set(WAITING_POSES[TIME_UP])
+
+    companion.greet()
+    assert companion.tea_note() == f"Tea, {tea} min"
+    _run(companion, 15)
+    assert _on_screen_tea(companion) == {"tea"}
+    _run(companion, tea * 60 - 60)  # the last sip ends in here
+    assert companion.tea_note() == "Click her"
+    assert _on_screen_tea(companion) == {"determined"}
+
+    companion.greet()
+    assert companion.tea_note() == f"{work} min left"
+    assert "happy" in _run(companion, 10)
+    companion.set_tea_break(0)
+    assert companion.tea_note() == "Off"
+
+
+def test_she_mostly_reads_and_thinks_while_you_work(companion):
+    companion._moment_rng.seed(1)
+    companion.set_tea_break(50)
+    poses = _run(companion, 50 * 60 - 1)
+    busy = poses.count("reading") + poses.count("think")
+    assert busy > 2 * sum(poses.count(pose) for pose in ("yawn", "bigyawn", "concern"))
+    assert "walk_right" in poses or "walk_left" in poses
+
+
+@pytest.mark.parametrize("busy", WORK_MOMENTS)
+def test_she_reacts_soon_when_time_is_up(companion, busy):
+    companion.set_tea_break(25)
+    companion.play_motion(busy)
+    _run(companion, 4)
+    companion._tick_tea(25 * 60)
+    assert set(_run(companion, 12)) & set(WAITING_POSES[TIME_UP])
+
+
+def test_turning_the_round_off_frees_her_while_she_waits(companion):
+    companion.set_tea_break(25)
+    companion._tick_tea(25 * 60)
+    companion.set_tea_break(0)
+    _run(companion, 10)
+    assert "happy" not in _run(companion, 1)
+    companion.greet()
+    assert "happy" in _run(companion, 10)
 
 
 def test_a_click_during_a_tea_break_still_gets_its_smile(companion):

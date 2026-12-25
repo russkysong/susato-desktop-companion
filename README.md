@@ -1,204 +1,175 @@
+<div align="center">
+
+<img src="docs/previews/portrait.png" width="340" alt="Ink portrait of Susato">
+
 # Susato Desktop Companion
 
-### For AI agents
+Susato Mikotoba (御琴羽 寿沙都), living quietly on your desktop.
 
-| Read first | Ignore unless asked |
-| --- | --- |
-| `README.md` | `archive paths` |
-| `AGENTS.md if present` | `scratch` |
+**English** · [한국어](README.ko.md)
 
-![Susato standing, drinking tea, reading, sitting, giggling and delighted](docs/previews/susato-motions.png)
+[Install](#install) · [Using her](#using-her) · [Codex](#susato-in-codex) · [Uninstall](#uninstall)
 
-A small desktop companion: Susato stands on your screen, strolls, and now and then does
-something at random. She does not follow or react to coding sessions. For **ChatGPT / Codex**,
-the native **Show Pet** / `/pets` window is separate — this app does not draw or hide it.
-With both enabled, two Susatos can appear while Codex is in front.
+<img src="docs/previews/motions/standing.webp" width="220" alt="Susato standing quietly, breathing and blinking">
 
-While **Show companion** is on, the overlay stays on screen over every app. Unchecking it
-hides her everywhere.
+</div>
 
-## Character
+Susato stands in a corner of your screen, on top of your other windows. She breathes, takes short walks, and now and then stops for tea or a few pages of her book. She makes no sound and sends no notifications.
 
-Susato Mikotoba is the only character. The app and native Codex package use the
-current smaller-head, pale cream ribbon chibi artwork.
+<p align="center">
+<img src="docs/previews/motions/walk.webp" width="104" alt="Walk">
+<img src="docs/previews/motions/sit.webp" width="104" alt="Sit down">
+<img src="docs/previews/motions/tea.webp" width="104" alt="Drink tea">
+<img src="docs/previews/motions/read.webp" width="104" alt="Read">
+<img src="docs/previews/motions/think.webp" width="104" alt="Think">
+<img src="docs/previews/motions/yawn.webp" width="104" alt="Sleepy">
+<img src="docs/previews/motions/big-yawn.webp" width="104" alt="Yawn">
+<img src="docs/previews/motions/smile.webp" width="104" alt="Smile">
+<img src="docs/previews/motions/giggle.webp" width="104" alt="Giggle">
+<img src="docs/previews/motions/delighted.webp" width="104" alt="Delighted">
+<img src="docs/previews/motions/determined.webp" width="104" alt="Determined">
+<img src="docs/previews/motions/surprised.webp" width="104" alt="Surprised">
+<img src="docs/previews/motions/worry.webp" width="104" alt="Worried">
+</p>
 
-## Motions
+## Features
 
-She breathes or smiles, takes a short walk every 22-48 seconds, and every 12-25 seconds of
-standing plays one random moment: sit, tea, reading, thinking, one of two yawns, a giggle, delighted, determined, surprised or concern.
-A click makes her smile. Pick any of
-them from **Motions** in the menu to see it now.
+- **A life of her own.** Every 12 to 25 seconds she does something at random, with a short walk in between.
+- **Easy to put away.** Hide her for an hour, or until you want her back.
+- **A gentle focus timer.** She reads and thinks while you work for 25 or 50 minutes, then waits for your click to start the tea. No sound and no pop-ups.
+- **More than one screen.** She stays where you put her, even after a restart.
 
-The random set is the `once` variants of `idle` plus `idle.moments` in the skin's
-`animations.json`, which borrows clips from other moods.
+## Install
 
-## Setup
+Run her from the code. You can read everything first, and no warning appears. Choose your computer:
 
-Needs Python 3.12 or newer. On a Mac, the current version of Qt (6.12) needs macOS 14 or newer.
-From this folder:
+<details open>
+<summary><b>Mac</b></summary>
 
-| System | Command |
-| --- | --- |
-| macOS, Linux | `python3 install.py` |
-| Windows | `py install.py` |
+You need macOS 14 or newer.
 
-It makes a private Python environment in this folder, builds the Mac app on macOS, and starts
-her. Run it again after moving the folder or upgrading Python.
+1. Open **Terminal**: press Command and Space, type `Terminal`, and press Return.
+2. Paste this line and press Return.
 
-- `--login` also starts her at login. **Start at login** in the menu does the same.
-- `--cursor` also starts her when Cursor begins a session, through one `sessionStart` entry in
-  `~/.cursor/hooks.json`.
-- `--codex` also adds her to Codex's own companions, where you choose her with `/pets`. This is
-  separate from the desktop app, so with both on you can see two of her.
-- `--no-start` sets up without starting her.
+   ```bash
+   curl -fsSL https://raw.githubusercontent.com/russkysong/susato-desktop-companion/main/install.sh | bash
+   ```
 
-macOS needs Apple's Command Line Tools for the app (`xcode-select --install`). Linux on X11 may
-need `libxcb-cursor0`. On Wayland she runs through XWayland, because Wayland does not let a window
-place itself. GNOME hides tray icons without an extension; right-click her for the menu instead.
+If your Mac needs Python or Apple's free command line tools first, the script opens the right page or window and waits while you install them. Then Susato appears near the bottom of your screen. You can [read the script](install.sh) before you run it.
 
-For development: `.venv/bin/python -m pip install -r requirements-dev.txt`, then
-`.venv/bin/python -m pytest`.
+</details>
 
-## Everyday use
+<details>
+<summary><b>Windows</b></summary>
 
-- **Click** her and she smiles. **Drag** her to move her. **Right-click** her for the
-  same menu as the icon.
-- **Hide for an hour** brings her back by herself. **Show companion** brings her back sooner.
-- **Tea break** is off until you choose every 30 minutes, hour or 2 hours. She then spends a
-  minute sipping tea and sitting, without sound or a message. Only time she is on screen counts. While it is on
-  she has no tea at other times.
+1. Install [Python](https://www.python.org/downloads/) 3.12 or newer.
+2. On this page, choose **Code**, then **Download ZIP**. Right-click the downloaded file and choose **Extract All**.
+3. Open the extracted folder until you see `install.py`. Right-click an empty space and choose **Open in Terminal**.
+4. Type this and press Enter:
 
-## Run
+   ```bash
+   py install.py
+   ```
 
-She does not come back after Quit until the next start, login or Cursor session.
+</details>
 
-### macOS
+<details>
+<summary><b>Linux</b></summary>
 
-Build the local named app once (requires Xcode Command Line Tools):
+You need Python 3.12 or newer and Git.
 
-```
-.venv/bin/python -m tools.build_macos_app
+```bash
+curl -fsSL https://raw.githubusercontent.com/russkysong/susato-desktop-companion/main/install.sh | bash
 ```
 
-This creates `build/Susato Desktop Companion.app` inside this project. The Cursor startup hook
-and the login item both use it. macOS identifies it as **Susato Desktop Companion**, and it stays out of
-the Dock and Cmd-Tab; use the menu-bar icon to control or quit it.
+</details>
 
-Register the login item once, after the app exists:
+<details>
+<summary><b>Installer, without Python (not recommended)</b></summary>
 
-```
-.venv/bin/python -m tools.install_login_item
-```
+There is also an installer that needs no Python. It isn't registered with Apple or Microsoft, so your computer may warn you the first time.
 
-Quit from the menu leaves her stopped until the next login, or until Cursor's startup
-hook launches her again. The launcher uses this project's existing Python environment.
-Rebuild after moving the project or upgrading Python.
+- **Mac:** open [Susato for Mac](https://github.com/russkysong/susato-desktop-companion/releases/latest/download/Susato-Mac.dmg) and drag **Susato Desktop Companion** onto **Applications**. If macOS blocks her, choose **Done**, open **System Settings > Privacy & Security**, and choose **Open Anyway**.
+- **Windows:** open [Susato for Windows](https://github.com/russkysong/susato-desktop-companion/releases/latest/download/Susato-Windows-Setup.exe) and follow the steps. If a blue warning appears, choose **More info**, then **Run anyway**.
 
-Manual start (optional):
+</details>
 
-```
-open "build/Susato Desktop Companion.app"
-```
+Keep her folder, because she runs from it. She was made and tested on a Mac. She has not been tried on a real Windows or Linux computer yet.
 
-### Linux
+## Using her
 
-Login start writes `~/.config/autostart/susato-desktop-companion.desktop`. It runs the venv
-once; it does not restart her after Quit.
+- **Click** her and she smiles.
+- **Drag** her anywhere.
+- **Right-click** her to open the menu. Her icon in the menu bar opens it too.
 
-```
-.venv/bin/python -m tools.install_autostart
-```
+<p align="center"><img src="docs/previews/companion-menu.png" width="240" alt="Susato's menu"></p>
 
-Manual start:
+- **Hide for an hour:** she comes back by herself.
+- **Motions:** pick one and see it now.
+- **Tea break:** start a focus round, or have her stop for tea every hour or 2 hours. It is off at first.
+- **Compact size:** half as big.
+- **Start at login:** she starts with your computer.
 
-```
-.venv/bin/python -m app.main
-```
+After **Quit**, open Terminal in her folder and run `python3 install.py` to bring her back (on Windows, `py install.py`). If you used the installer, open her from Applications or the Start menu.
 
-Always-on-top and click-through use Qt window flags. An X11 session honors them. A Wayland
-session may ignore both; this project does not add a compositor protocol for that.
+## Susato in Codex
 
-### Windows
+She can also be your pet in Codex on your computer. You don't need the desktop app for this.
 
-Login start writes `Susato Desktop Companion.cmd` in the Startup folder (`shell:startup`). It runs
-the venv once; it does not restart her after Quit.
+<p align="center">
+<img src="docs/previews/codex/working.webp" width="96" alt="Working: Susato in Codex">
+<img src="docs/previews/codex/reviewing.webp" width="96" alt="Reviewing: Susato in Codex">
+<img src="docs/previews/codex/waiting.webp" width="96" alt="Waiting for you: Susato in Codex">
+<img src="docs/previews/codex/done.webp" width="96" alt="Done: Susato in Codex">
+<img src="docs/previews/codex/stuck.webp" width="96" alt="Stuck: Susato in Codex">
+</p>
 
-```
-.\.venv\Scripts\python.exe -m tools.install_autostart
-```
+Codex pets get only a few pictures per motion, so she moves more simply here than on your desktop.
 
-Manual start:
+1. Open [her Codex folder](assets/codex/susato) and download `pet.json` and `spritesheet.png`.
+2. In your home folder, open `.codex`, then `pets`. If there is no `pets` folder, make one. If you can't see `.codex` on a Mac, press Command, Shift and the period key.
+3. Make a folder named `susato` in there and put both files in it.
+4. In Codex, type `/pets` and choose Susato. If she isn't in the list, restart Codex.
 
-```
-.\.venv\Scripts\python.exe -m app.main
-```
+## Uninstall
 
-Quit from the menu.
+<details open>
+<summary><b>If you ran her from the code</b></summary>
 
-### GPT / Codex Show Pet (Susato)
+1. Turn off **Start at login** in her menu, then choose **Quit**.
+2. Delete the `susato-desktop-companion` folder. On a Mac or Linux it is in your home folder. On Windows it is where you extracted the ZIP.
+3. To erase her saved settings too, delete the `.coding-pet` folder in your home folder. If you can't see it on a Mac, press Command, Shift and the period key.
 
-Optional: `python3 install.py --codex` builds the package from the same Susato frames and puts it in
-`~/.codex/pets/susato/`, replacing an earlier Susato there. It uses Codex's supported nine-row v1 format
-(`1536×1872`), with no cursor-tracking look rows. Waiting reuses concern; review
-reuses reading; waving is her smile, and the completion jump lifts and lands her smile.
+</details>
 
-Use **Show Pet** or choose Susato in Codex's companion picker. After an artwork update,
-reselect Susato; restart Codex if the old artwork remains cached.
+<details>
+<summary><b>If you used the installer</b></summary>
 
-The menu has **Show companion**, **Hide for an hour**, **Motions**, **Tea break**, **Compact size**, **Start at login**, **About** (Susato's portrait and character credits) and **Quit**.
-On macOS the menu opens under her ink portrait, and **Motions** unfolds a picture of each motion
-([see the menu](docs/previews/companion-menu.png)).
-Uncheck **Show companion** to hide the overlay until you check it again, including after
-restarting. What you choose in the menu, and where you drag her, is kept in
-`~/.coding-pet/settings.toml`.
-Drag Susato to move her. The app icon is `assets/app/icon.png`; the menu bar shows the same drawing, cropped to her head.
+- **Mac:** open the **Susato-Mac** file again, open **Uninstall Susato**, and choose **Remove**.
+- **Windows:** open **Settings > Apps > Installed apps**, find **Susato Desktop Companion**, choose the three dots, then **Uninstall**.
 
-Config: `config/settings.toml` holds the starting values (`skin`, `corner`, margins, speed).
-What `~/.coding-pet/settings.toml` remembers wins over it; delete that file to start fresh.
+Both also remove her saved settings and **Start at login**.
 
-The companion stays on the monitor where you drag it and restores that position at
-startup. If that display is disconnected, it moves back onto the primary display.
-Placement and wandering respect each display's available area, including monitors
-with negative coordinates.
+</details>
 
-When hidden, its animation timer stops. Standing idle ticks only when
-the drawn frame changes (about 20 times a second while she breathes); walking,
-dragging, and reactions use the faster timer. Unchanged frames skip
-repainting. A short timer reapplies **Show companion** so the overlay recovers after
-a Space or full-screen change. It does not check which app is in front.
+<details>
+<summary><b>The Codex pet</b></summary>
 
-## Skins
+1. In Codex, type `/pets` and choose another pet, or type `/pets off`.
+2. Open the `.codex` folder in your home folder, then `pets`, and delete the `susato` folder.
 
-`assets/skins/<character>-<style>/animations.json` plus `frames/<clip>/NNN.png`, paths
-relative to the skin folder. Optional `durations_ms` per clip overrides `fps`.
+</details>
 
-- `susato-chibi`: idle (cream, happy), eleven random one-shot idle moments (tea, two yawns, a giggle, delighted, determined, surprised, sit, reading, thinking, concern), thinking, failed, and a lady-like walk. Frames are 384 × 512 (2×,
-  `"pixel_ratio": 2` in `animations.json`) so she is sharp on Retina; the app shows
-  them at the same 192 × 256-point size. The clips are finished films
-  (`"film": true`).
+## Coming next
 
-Codex rows map to clips: idle → `idle`, running → `thinking`, jumping → `done`, failed →
-`failed`, waiting → `failed` (concern), review → `thinking` (reading), waving → `waving`,
-running-right/left → `walk_right`/`walk_left`.
+Trucy Wright (成歩堂 みぬき) is the next companion.
 
-## Tests
+## More
 
-```
-.venv/bin/python -m pytest
-```
+- [Development guide](docs/DEVELOPMENT.md): running from source, settings, artwork and tests
 
-The macOS tests also build the launcher and check the native Dock policy and app
-name. Tests use temporary settings and do not start the user's background companion.
+## Credits and licence
 
-## Possible next features
-
-See [the desktop companion comparison](docs/2026-10-08-desktop-companion-comparison.md)
-for researched alternatives and a short list of additions worth considering.
-
-The existing `~/.coding-pet/` state directory and macOS bundle identifier are kept
-for compatibility. Codex requires the external `pet.json`, `/pets`, and **Show Pet**
-names; this project calls Susato a companion everywhere else.
-
-## Licence
+Susato Mikotoba (御琴羽 寿沙都) is a character from *The Great Ace Attorney Chronicles*, part of CAPCOM's *Ace Attorney* series.
 
 The code is under the [MIT licence](LICENSE). It covers the code, not Susato or her pictures.

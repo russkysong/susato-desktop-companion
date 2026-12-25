@@ -17,7 +17,8 @@ margin_y = 16
 # pos_x = 100
 # pos_y = 100
 
-# Minutes on screen between tea breaks. 0 is off; the menu offers 30, 60 and 120.
+# Minutes on screen between tea breaks. 0 is off; the menu offers 25, 50, 60 and 120.
+# 25 and 50 are focus rounds: 5 or 10 minutes of tea follow, and she waits for a click.
 tea_break_minutes = 0
 
 animation_speed_multiplier = 1.0

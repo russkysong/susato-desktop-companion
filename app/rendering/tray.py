@@ -51,7 +51,7 @@ def show_about() -> None:
     description = QLabel(
         "Your quiet desktop companion\n\n"
         "Susato Mikotoba\n"
-        "The Great Ace Attorney · CAPCOM"
+        "The Great Ace Attorney Chronicles · CAPCOM"
     )
     description.setAlignment(Qt.AlignmentFlag.AlignCenter)
     layout.addWidget(description)
@@ -75,6 +75,7 @@ class TrayCallbacks:
     hidden_until: Callable[[], str]
     set_tea_break: Callable[[int], None]
     tea_break: Callable[[], int]
+    tea_note: Callable[[], str]
     set_login: Callable[[bool], None]
     login_enabled: Callable[[], bool]
     login_available: Callable[[], bool]
@@ -132,6 +133,7 @@ def build_tray_menu(callbacks: TrayCallbacks, parent: QWidget | None = None) -> 
         hide_hour.setEnabled(shown)
         login.setChecked(callbacks.login_enabled())
         login.setEnabled(callbacks.login_available())
+        tea.setTitle(f"{MENU_TEA} ({callbacks.tea_note()})" if callbacks.tea_break() else MENU_TEA)
         for minutes, choice in tea_choices.items():
             choice.setChecked(minutes == callbacks.tea_break())
         motions.setEnabled(shown)

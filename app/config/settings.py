@@ -35,7 +35,7 @@ class Settings:
     pos_y: int | None = None
     # Where runtime.json goes; tests point it elsewhere.
     state_dir: Path = STATE_DIR
-    # Minutes on screen between tea breaks; 0 is off.
+    # Minutes on screen between tea breaks; 0 is off, 25 and 50 are focus rounds.
     tea_break_minutes: int = 0
     animation_speed_multiplier: float = 1.0
     always_on_top: bool = True

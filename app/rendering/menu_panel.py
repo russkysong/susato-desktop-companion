@@ -7,8 +7,8 @@ from dataclasses import dataclass
 import time
 
 from PySide6.QtCore import QEvent, QPoint, QPointF, QRect, QRectF, QSize, Qt
-from PySide6.QtGui import QColor, QFont, QImage, QKeyEvent, QPainter, QPainterPath, QPen, QPixmap
-from PySide6.QtWidgets import QAbstractButton, QApplication, QGridLayout, QVBoxLayout, QWidget
+from PySide6.QtGui import QColor, QFont, QImage, QKeyEvent, QMouseEvent, QPainter, QPainterPath, QPen, QPixmap
+from PySide6.QtWidgets import QAbstractButton, QApplication, QBoxLayout, QGridLayout, QHBoxLayout, QVBoxLayout, QWidget
 
 from app.character.animation import skin_catalog_path
 from app.config.settings import MAX_SPRITE_SCALE, MIN_SPRITE_SCALE
@@ -30,22 +30,29 @@ MOTIONS = (
     Motion("Drink tea", "tea", "idle/tea/140.webp"),
     Motion("Read", "reading", "thinking/reading/060.webp"),
     Motion("Think", "think", "thinking/chin/120.webp"),
-    Motion("Yawn", "yawn", "idle/yawn/071.webp"),
-    Motion("Big yawn", "bigyawn", "idle/bigyawn/065.webp"),
+    Motion("Sleepy", "yawn", "idle/yawn/071.webp"),
+    Motion("Yawn", "bigyawn", "idle/bigyawn/065.webp"),
     Motion("Smile", "happy", "idle/happy/060.webp"),
     Motion("Giggle", "giggle", "idle/giggle/068.webp"),
     Motion("Delighted", "delighted", "idle/delighted/045.webp"),
     Motion("Determined", "determined", "idle/determined/060.webp"),
     Motion("Surprised", "surprised", "idle/surprised/045.webp"),
-    Motion("Worry", "concern", "failed/concern/085.webp"),
+    Motion("Worried", "concern", "failed/concern/085.webp"),
 )
 
-TEA_CHOICES = ((0, "Off"), (30, "Every 30 minutes"), (60, "Every hour"), (120, "Every 2 hours"))
+TEA_CHOICES = (
+    (0, "Off"),
+    (25, "25 min, then 5 min tea"),
+    (50, "50 min, then 10 min tea"),
+    (60, "Tea every hour"),
+    (120, "Tea every 2 hours"),
+)
 
 PAPER, INK = "#fdfdfd", "#111111"
 WIDTH = 240
 PORTRAIT_HEIGHT = 216
-COLUMNS = 3
+COLUMNS = 5
+GAP = 6
 TILE_COLOR = "#f0eeef"
 CORNER = 12
 REOPEN_GUARD_S = 0.25
@@ -119,11 +126,11 @@ class _Button(QAbstractButton):
 
 
 class _Row(_Button):
-    """A line of text, optionally with a switch, a tick or an open/closed arrow."""
+    """A line of text, optionally with a switch, a tick or an arrow to what it opens."""
 
-    def __init__(self, text, on_click, *, switch=False, arrow=False, tick=False) -> None:
+    def __init__(self, text, on_click, *, switch=False, arrow=False, beside=False, tick=False) -> None:
         super().__init__(text, on_click)
-        self.switch, self.arrow, self.tick = switch, arrow, tick
+        self.switch, self.arrow, self.beside, self.tick = switch, arrow, beside, tick
         self.note = ""
         self.setCheckable(switch or arrow or tick)
         self.setFont(_font(14))
@@ -150,7 +157,7 @@ class _Row(_Button):
         if self.arrow:
             painter.setPen(QPen(QColor(INK), 1.6, c=Qt.PenCapStyle.RoundCap, j=Qt.PenJoinStyle.RoundJoin))
             x = area.right() - 6
-            points = ((-4, -2), (0, 2), (4, -2)) if self.isChecked() else ((-2, -4), (2, 0), (-2, 4))
+            points = ((-4, -2), (0, 2), (4, -2)) if self.isChecked() and not self.beside else ((-2, -4), (2, 0), (-2, 4))
             painter.drawPolyline([QPointF(x + dx, middle + dy) for dx, dy in points])
         if self.switch:
             track = QRectF(area.right() - 29, middle - 9, 30, 18)
@@ -200,9 +207,11 @@ class MenuPanel(QWidget):
         self._portrait = QPixmap()
         self._portrait_shown = True
         self._hidden_at = 0.0
-        outer = QVBoxLayout(self)
+        self._left_first = False
+        outer = QHBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
-        outer.setSizeConstraint(QVBoxLayout.SizeConstraint.SetFixedSize)
+        outer.setSpacing(0)
+        outer.setSizeConstraint(QHBoxLayout.SizeConstraint.SetFixedSize)
 
     # ------------------------------------------------------------ building
 
@@ -219,7 +228,7 @@ class MenuPanel(QWidget):
         self._login.setChecked(self.callbacks.login_enabled())
         self._login.setEnabled(self.callbacks.login_available())
         every = self.callbacks.tea_break()
-        self._tea.note = {0: "Off", 30: "30 min", 60: "1 hour", 120: "2 hours"}.get(every, f"{every} min")
+        self._tea.note = self.callbacks.tea_note()
         for minutes, row in self._tea_rows.items():
             row.setChecked(minutes == every)
         for row in (self._hide_hour, self._tea):
@@ -233,7 +242,7 @@ class MenuPanel(QWidget):
         self.refresh()
 
     def button(self, text: str) -> QAbstractButton:
-        return next(b for b in self._content.findChildren(QAbstractButton) if b.text() == text)
+        return next(b for b in self.findChildren(QAbstractButton) if b.text() == text)
 
     def _build(self) -> None:
         self._portrait = _portrait()
@@ -249,13 +258,13 @@ class MenuPanel(QWidget):
         self._tea_list = self._build_tea()
         self._tea = _Row("Tea break", lambda: self._unfold(self._tea), arrow=True)
         self._pictures = self._build_pictures()
-        self._motions = _Row("Motions", lambda: self._unfold(self._motions), arrow=True)
+        self._motions = _Row("Motions", lambda: self._unfold(self._motions), arrow=True, beside=True)
         about = _Row("About", lambda: self._leave(self._on_about))
         leave = _Row("Quit", lambda: self._leave(self.callbacks.quit_app))
         # Whether she is there, what she does, how she is set up, the app itself.
         for group in (
             (self._show, self._hide_hour),
-            (self._motions, self._pictures, self._tea, self._tea_list),
+            (self._motions, self._tea, self._tea_list),
             (self._compact, self._login),
             (about, leave),
         ):
@@ -263,7 +272,13 @@ class MenuPanel(QWidget):
                 column.addWidget(_Line())
             for row in group:
                 column.addWidget(row)
-        self.layout().addWidget(self._content)
+        self.layout().addWidget(self._content, alignment=Qt.AlignmentFlag.AlignTop)
+        self._side = QWidget()
+        side = QVBoxLayout(self._side)
+        side.setSpacing(0)
+        side.addWidget(self._pictures)
+        self._side.hide()
+        self.layout().addWidget(self._side, alignment=Qt.AlignmentFlag.AlignTop)
 
     def _build_tea(self) -> QWidget:
         holder = QWidget()
@@ -291,21 +306,21 @@ class MenuPanel(QWidget):
             tile = _Tile(motion, on_click)
             self._tiles.append(tile)
             row, place = divmod(index, COLUMNS)
-            alone = index == len(MOTIONS) - 1 and place == 0
-            grid.addWidget(tile, row, 1 if alone else place)
-        holder.hide()
+            in_row = min(COLUMNS, len(MOTIONS) - row * COLUMNS)
+            grid.addWidget(tile, row, place + (COLUMNS - in_row) // 2)
         return holder
 
     # ------------------------------------------------------------ actions
 
     def _unfold(self, opened: _Row) -> None:
-        """One section at a time, so the menu still fits a laptop screen."""
-        for row, section in ((self._tea, self._tea_list), (self._motions, self._pictures)):
+        """One at a time: tea unfolds below its row, the motions open beside the menu."""
+        corner = self._content.mapToGlobal(QPoint(0, 0))
+        for row, section in ((self._tea, self._tea_list), (self._motions, self._side)):
             if row is not opened:
                 row.setChecked(False)
             section.setVisible(row.isChecked())
         if self.isVisible():
-            self._fit(self.pos())
+            self._fit(corner)
 
     def _pick_tea(self, minutes: int) -> None:
         self.callbacks.set_tea_break(minutes)
@@ -320,41 +335,73 @@ class MenuPanel(QWidget):
 
     # ------------------------------------------------------------ window
 
-    def popup(self, position: QPoint) -> None:
+    def popup(self, position: QPoint, *, left_first: bool = False) -> None:
         # Clicking the menu-bar icon closes the popup first; do not reopen it.
         if self.isVisible() or time.monotonic() - self._hidden_at < REOPEN_GUARD_S:
             self.hide()
             return
         self.build()
+        self._left_first = left_first
+        self._motions.setChecked(False)
+        self._side.hide()
         self._fit(position - QPoint(WIDTH // 2, 0))
         self.show()
 
     def popup_beside(self, her: QRect) -> None:
         screen = (QApplication.screenAt(her.center()) or QApplication.primaryScreen()).availableGeometry()
         x = her.right() + 8
-        if x + WIDTH + 8 > screen.right():
+        left = x + WIDTH + 8 > screen.right()
+        if left:
             x = her.left() - WIDTH - 8
-        self.popup(QPoint(x + WIDTH // 2, her.top()))
+        self.popup(QPoint(x + WIDTH // 2, her.top()), left_first=left)
 
     def _fit(self, corner: QPoint) -> None:
-        """Move the top-left to ``corner``, or as near as the screen allows."""
+        """Move the menu's top-left to ``corner``, or as near as the screen allows."""
         middle = corner + QPoint(WIDTH // 2, 0)
         screen = (QApplication.screenAt(middle) or QApplication.primaryScreen()).availableGeometry()
         self._show_portrait(True)
-        if self.height() > screen.height() - 12:
+        if self._content.height() > screen.height() - 12:
             self._show_portrait(False)  # a short screen: Quit matters more than the drawing
-        x = min(max(corner.x(), screen.left() + 8), screen.right() - self.width() - 8)
+        x = min(max(corner.x(), screen.left() + 8), screen.right() - WIDTH - 8)
+        if not self._side.isHidden():
+            x = self._place_beside(x, screen)
         y = min(max(corner.y(), screen.top() + 4), screen.bottom() - self.height() - 8)
         self.move(x, max(y, screen.top() + 4))
+
+    def _place_beside(self, x: int, screen: QRect) -> int:
+        """Put the motions on the side with room, level with their row; returns the window's left edge."""
+        extra = self._pictures.sizeHint().width() + GAP
+        fits_left = x - extra >= screen.left() + 8
+        fits_right = x + WIDTH + extra <= screen.right() - 8
+        left = fits_left and (self._left_first or not fits_right)
+        direction = QBoxLayout.Direction.RightToLeft if left else QBoxLayout.Direction.LeftToRight
+        self.layout().setDirection(direction)
+        top = min(self._motions.y(), self._content.height() - self._pictures.sizeHint().height())
+        self._side.layout().setContentsMargins(0 if left else GAP, max(0, top), GAP if left else 0, 0)
+        self._settle()
+        return x - extra if left else min(x, screen.right() - self.width() - 8)
 
     def _show_portrait(self, shown: bool) -> None:
         self._portrait_shown = shown
         margins = self._content.layout().contentsMargins()
         margins.setTop(PORTRAIT_HEIGHT if shown else 6)
         self._content.layout().setContentsMargins(margins)
-        self._content.layout().activate()
-        self.layout().activate()
+        self._settle()
+
+    def _settle(self) -> None:
+        for widget in (self._pictures, self._content, self._side, self):
+            widget.layout().activate()
         self.adjustSize()
+
+    def _cards(self) -> list[QRect]:
+        cards = [self._content.geometry()]
+        if not self._side.isHidden():
+            cards.append(self._pictures.geometry().translated(self._side.pos()))
+        return cards
+
+    def mousePressEvent(self, event: QMouseEvent) -> None:
+        if not any(card.contains(event.position().toPoint()) for card in self._cards()):
+            self.hide()  # the clear space around the cards counts as outside
 
     def hideEvent(self, event: QEvent) -> None:
         self._hidden_at = time.monotonic()
@@ -370,8 +417,14 @@ class MenuPanel(QWidget):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
+        menu, *beside = self._cards()
+        for card in beside:
+            path = QPainterPath()
+            path.addRoundedRect(QRectF(card), CORNER, CORNER)
+            painter.fillPath(path, QColor(PAPER))
+        painter.translate(menu.topLeft())
         panel = QPainterPath()
-        panel.addRoundedRect(QRectF(self.rect()), CORNER, CORNER)
+        panel.addRoundedRect(QRectF(0, 0, menu.width(), menu.height()), CORNER, CORNER)
         painter.fillPath(panel, QColor(PAPER))
         painter.setClipPath(panel)
         if self._portrait_shown:

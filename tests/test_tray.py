@@ -34,6 +34,7 @@ def _callbacks(**overrides) -> TrayCallbacks:
         hidden_until=lambda: "",
         set_tea_break=lambda minutes: None,
         tea_break=lambda: 0,
+        tea_note=lambda: "Off",
         set_login=lambda enabled: None,
         login_enabled=lambda: False,
         login_available=lambda: True,
@@ -94,7 +95,7 @@ def test_about_menu_opens_dialog_with_app_icon_and_character_credits(monkeypatch
     dialog = dialogs[0]
     text = "\n".join(label.text() for label in dialog.findChildren(QLabel))
     assert "Susato Mikotoba" in text
-    assert "CAPCOM" in text
+    assert "The Great Ace Attorney Chronicles · CAPCOM" in text
     portrait = dialog.findChild(QLabel, "aboutIcon")
     assert not portrait.pixmap().isNull()
     assert portrait.width() == portrait.height() == 160
