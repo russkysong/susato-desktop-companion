@@ -1,0 +1,59 @@
+name: Windows installer
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: python -m pip install -r requirements-dev.txt
+      - name: Run the tests
+        id: tests
+        continue-on-error: true
+        run: python -m pytest -q
+        env:
+          QT_QPA_PLATFORM: offscreen
+      - name: Get Inno Setup
+        run: choco install innosetup --no-progress -y
+      - name: Build the installer
+        run: python -m tools.build_release_app
+      - name: Install her, run her, uninstall her
+        shell: pwsh
+        run: |
+          $name = "Susato Desktop Companion"
+          $folder = "$env:LOCALAPPDATA\Programs\$name"
+          $state = "$env:USERPROFILE\.coding-pet"
+          $login = "$([Environment]::GetFolderPath('Startup'))\$name.cmd"
+          Start-Process dist\Susato-Windows-Setup.exe "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART" -Wait
+          if (-not (Test-Path "$folder\$name.exe")) { throw "Not installed in $folder" }
+          Start-Process "$folder\$name.exe"
+          Start-Sleep 20
+          if (-not (Get-Process $name -ErrorAction SilentlyContinue)) { throw "She did not stay open" }
+          Get-Content "$state\runtime.json"
+          python -c "from PIL import ImageGrab; ImageGrab.grab().save('dist/screen.png')"
+          New-Item -ItemType Directory -Force (Split-Path $login) | Out-Null
+          Set-Content $login "@echo off"
+          Start-Process "$folder\unins000.exe" "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART" -Wait
+          Start-Sleep 5
+          if (Get-Process $name -ErrorAction SilentlyContinue) { throw "Still open after uninstalling" }
+          foreach ($left in $folder, $state, $login) { if (Test-Path $left) { Get-ChildItem $left -Recurse | Select-Object -First 20; throw "Left behind: $left" } }
+          "Installed, ran and uninstalled."
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: Susato-Windows
+          path: dist/
+          if-no-files-found: ignore
+      - name: Report failed tests
+        if: steps.tests.outcome == 'failure'
+        run: exit 1

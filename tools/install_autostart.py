@@ -46,7 +46,7 @@ def windows_startup_path() -> Path:
     )
 
 
-def _desktop_quote(value: str) -> str:
+def desktop_quote(value: str) -> str:
     if any(char in value for char in ' "\\'):
         escaped = value.replace("\\", "\\\\").replace('"', '\\"')
         return f'"{escaped}"'
@@ -55,7 +55,10 @@ def _desktop_quote(value: str) -> str:
 
 def linux_desktop_entry(python: Path, working_directory: Path) -> str:
     """One-shot XDG login entry. No Restart key, so a quit is not brought back."""
-    command = f"{_desktop_quote(str(python))} -m app.main"
+    return linux_entry(f"{desktop_quote(str(python))} -m app.main", working_directory)
+
+
+def linux_entry(command: str, working_directory: Path) -> str:
     return (
         "[Desktop Entry]\n"
         "Type=Application\n"

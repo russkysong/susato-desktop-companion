@@ -1,6 +1,6 @@
 import json
 from PySide6.QtGui import QImage
-from tools.export_codex_companion import export_codex_companion, ROWS
+from tools.export_codex_companion import export_codex_companion, PICKS, ROWS
 
 
 def test_export_uses_current_susato_and_valid_cells(tmp_path):
@@ -29,3 +29,9 @@ def test_every_row_has_its_own_drawing_and_none_falls_back(tmp_path, caplog):
     standing = atlas.copy(2 * 192, 0, 192, 208)
     waving, done = (atlas.copy(2 * 192, row * 208, 192, 208) for row in (3, 4))
     assert waving != standing and done != standing and waving != done
+
+
+def test_each_codex_state_shows_a_different_motion():
+    motions = [mood for mood, _ in ROWS]
+    assert len(set(motions)) == len(motions)
+    assert all(len(PICKS[mood]) == count for mood, count in ROWS if mood in PICKS)

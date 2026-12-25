@@ -3,6 +3,8 @@
 ## Unreleased
 
 - Add the MIT licence for the code.
+- Add an installer and an uninstaller for macOS and Windows, so nobody needs Python.
+- Give each Codex state its own motion: she thinks, reads, looks surprised, claps or worries.
 - Redraw standing, walking, sitting, tea, reading, worry and smile as long smooth motions, and add two yawns, a giggle behind her hand, a delighted pose and determined fists.
 - Ease her back to standing before the next motion instead of cutting out of a sway.
 - Tea and the book appear and disappear in a small puff.

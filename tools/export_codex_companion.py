@@ -9,8 +9,16 @@ from PySide6.QtGui import QImage, QPainter
 from app.character.animation import AnimationCatalog, PROJECT_ROOT, skin_catalog_path
 
 # Native Codex v1 row order and required frame counts.
-ROWS = (("idle/cream", 6), ("walk_right", 8), ("walk_left", 8), ("idle/happy", 4),
-        ("idle/happy", 5), ("failed", 8), ("failed", 6), ("thinking", 6), ("thinking", 6))
+ROWS = (("idle/cream", 6), ("walk_right", 8), ("walk_left", 8), ("idle/giggle", 4),
+        ("idle/delighted", 5), ("failed", 8), ("idle/surprised", 6), ("thinking/chin", 6),
+        ("thinking/reading", 6))
+# Codex loops each row in about a second, so these rows keep to the heart of the motion.
+PICKS = {
+    "idle/giggle": (37, 62, 100, 150),
+    "idle/delighted": (17, 26, 61, 87, 122),
+    "idle/surprised": (50, 60, 70, 80, 90, 30),
+    "thinking/chin": (115, 153, 190, 227, 264, 301),
+}
 
 
 def export_codex_companion(output: Path) -> Path:
@@ -26,12 +34,11 @@ def export_codex_companion(output: Path) -> Path:
             clip = catalog.resolve(name)
         if clip is None or not clip.frames:
             raise ValueError(f"Missing Susato clip: {mood}")
-        # ponytail: reuse concern for waiting and reading for review; draw distinct poses if needed.
         for column in range(count):
             # Sample evenly; a walk or a long film skips its way in, which Codex would loop.
             start = clip.loop_start if mood.startswith("walk") or clip.exit_at else 0
             end = clip.loop_end or len(clip.frames)  # a walk's trailing stop frames are not part of the loop
-            index = start + column * (end - start) // count
+            index = PICKS[mood][column] if mood in PICKS else start + column * (end - start) // count
             frame = QImage(str(clip.frames[index]))
             if frame.isNull():
                 raise ValueError(f"Unreadable Susato frame: {clip.frames[index]}")
@@ -39,7 +46,7 @@ def export_codex_companion(output: Path) -> Path:
                 frame = frame.flipped(Qt.Orientation.Horizontal)
             frame = frame.scaled(120, 160, Qt.AspectRatioMode.KeepAspectRatio,
                                  Qt.TransformationMode.SmoothTransformation)
-            # She lifts and lands, smiling, for Codex's completion jump.
+            # She lifts and lands, clapping, for Codex's completion jump.
             lift = (0, 12, 24, 12, 0)[column] if row == 4 else 0
             painter.drawImage(column * 192 + (192 - frame.width()) // 2,
                               row * 208 + 40 - lift, frame)
