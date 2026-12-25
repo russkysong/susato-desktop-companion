@@ -1,4 +1,5 @@
 import plistlib
+import sys
 from pathlib import Path
 
 import pytest
@@ -26,6 +27,7 @@ def test_write_launch_agent_round_trips_plist(tmp_path: Path):
     assert loaded == launch_agent(executable, tmp_path / "project")
 
 
+@pytest.mark.skipif(sys.platform != "darwin", reason="The Mac login item")
 def test_install_refuses_missing_app(tmp_path: Path):
     missing = tmp_path / "missing-executable"
     with pytest.raises(FileNotFoundError):

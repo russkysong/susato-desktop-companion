@@ -1,3 +1,4 @@
+import sys
 from pathlib import Path
 
 import pytest
@@ -19,6 +20,7 @@ def test_venv_python_uses_scripts_on_windows_and_bin_elsewhere():
     assert venv_python(root, "darwin") == root / ".venv" / "bin" / "python"
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="Linux paths")
 def test_linux_autostart_runs_the_module_once(tmp_path: Path):
     project = tmp_path / "06 interest" / "susato-desktop-companion"
     python = project / ".venv" / "bin" / "python"

@@ -178,7 +178,7 @@ def test_start_at_login_on_a_mac_needs_the_app_and_never_starts_a_second_copy(tm
 
 def test_installer_starts_her_the_right_way_on_each_system():
     assert install.start_command(True, "darwin")[0] == "open"
-    assert install.start_command(False, "darwin")[0].endswith("bin/python")
+    assert Path(install.start_command(False, "darwin")[0]).parts[-2:] == ("bin", "python")
     assert install.start_command(False, "win32")[0].endswith("pythonw.exe")
     assert install.start_command(False, "linux")[1:] == ["-m", "app.main"]
     assert install.MAC_APP.name == f"{main_module.APP_NAME}.app"

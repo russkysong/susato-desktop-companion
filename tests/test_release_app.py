@@ -20,6 +20,8 @@ def packaged(tmp_path, monkeypatch):
 
 @pytest.mark.parametrize("platform", ["win32", "linux", "darwin"])
 def test_start_at_login_opens_the_ready_made_app(tmp_path, monkeypatch, packaged, platform):
+    if platform == "linux" and sys.platform == "win32":
+        pytest.skip("Linux paths")
     entry = tmp_path / "startup" / "entry"
     monkeypatch.setattr(login.sys, "platform", platform)
     monkeypatch.setattr(login, "login_file", lambda: entry)

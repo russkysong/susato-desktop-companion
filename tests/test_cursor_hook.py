@@ -95,11 +95,11 @@ def test_ensure_launches_named_macos_bundle(tmp_path, monkeypatch):
 
 
 def test_merge_hooks_replaces_legacy_names_without_duplicate_callbacks():
-    root = str(PROJECT_ROOT / 'hooks' / 'cursor')
+    root = PROJECT_ROOT / 'hooks' / 'cursor'
     existing = {'hooks': {
-        'sessionStart': [{'command': f'python3 "{root}/ensure_pet_running.py"', 'timeout': 10}],
-        'beforeSubmitPrompt': [{'command': f'python3 "{root}/pet_status.py" thinking', 'timeout': 5}],
-        'stop': [{'command': f'python3 "{root}/companion_status.py" done', 'timeout': 5}, {'command': 'mine'}],
+        'sessionStart': [{'command': f'python3 "{root / "ensure_pet_running.py"}"', 'timeout': 10}],
+        'beforeSubmitPrompt': [{'command': f'python3 "{root / "pet_status.py"}" thinking', 'timeout': 5}],
+        'stop': [{'command': f'python3 "{root / "companion_status.py"}" done', 'timeout': 5}, {'command': 'mine'}],
     }}
     merged = merge_hooks(existing)
     assert 'ensure_companion_running.py' in merged['hooks']['sessionStart'][0]['command']
