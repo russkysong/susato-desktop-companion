@@ -6,7 +6,7 @@
 
 Сусато Микотоба (御琴羽 寿沙都) из *The Great Ace Attorney* у вас на рабочем столе.
 
-[English](README.md) · [한국어](README.ko.md) · **Русский** · [日本語](README.ja.md)
+[English](README.md) · [한국어](README.ko.md) · **Русский** · [日本語](README.ja.md) · [简体中文](README.zh-CN.md)
 
 [Установка](#установка) · [Меню](#меню) · [Codex](#сусато-в-codex)
 

@@ -6,7 +6,7 @@
 
 바탕화면에서 만나는 미코토바 스사토(御琴羽 寿沙都)
 
-[English](README.md) · **한국어** · [Русский](README.ru.md) · [日本語](README.ja.md)
+[English](README.md) · **한국어** · [Русский](README.ru.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md)
 
 [설치](#설치) · [사용](#사용) · [Codex](#codex에서-쓰기)
 

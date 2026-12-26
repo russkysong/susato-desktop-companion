@@ -6,7 +6,7 @@
 
 デスクトップで会える、御琴羽 寿沙都。
 
-[English](README.md) · [한국어](README.ko.md) · [Русский](README.ru.md) · **日本語**
+[English](README.md) · [한국어](README.ko.md) · [Русский](README.ru.md) · **日本語** · [简体中文](README.zh-CN.md)
 
 [インストール](#インストール) · [使い方](#使い方) · [Codex](#codexで使う)
 

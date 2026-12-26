@@ -6,7 +6,7 @@
 
 Susato Mikotoba (御琴羽 寿沙都) from *The Great Ace Attorney*, on your desktop.
 
-**English** · [한국어](README.ko.md) · [Русский](README.ru.md) · [日本語](README.ja.md)
+**English** · [한국어](README.ko.md) · [Русский](README.ru.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md)
 
 [Install](#install) · [How to use](#how-to-use) · [Codex](#susato-in-codex)
 
