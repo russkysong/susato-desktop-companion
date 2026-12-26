@@ -6,7 +6,7 @@
 
 바탕화면에서 만나는 미코토바 스사토(御琴羽 寿沙都)
 
-[English](README.md) · **한국어**
+[English](README.md) · **한국어** · [Русский](README.ru.md) · [日本語](README.ja.md)
 
 [설치](#설치) · [사용](#사용) · [Codex](#codex에서-쓰기)
 
@@ -88,7 +88,7 @@ curl -fsSL https://raw.githubusercontent.com/russkysong/susato-desktop-companion
 
 </details>
 
-설치한 뒤에도 `susato-desktop-companion` 폴더는 지우지 마세요. 스사토가 이 폴더에 있는 파일로 실행됩니다.
+터미널이나 ZIP으로 설치했다면 `susato-desktop-companion` 폴더를 지우지 마세요. 스사토가 이 폴더에 있는 파일로 실행됩니다.
 
 ## 사용
 
@@ -102,7 +102,11 @@ curl -fsSL https://raw.githubusercontent.com/russkysong/susato-desktop-companion
 - **Half size**: 화면을 넓게 쓰고 싶을 때 스사토를 절반 크기로 줄입니다.
 - **Start at login**: 컴퓨터를 켜고 로그인하면 스사토도 함께 나옵니다.
 
-**Quit**으로 끝낸 뒤 다시 켜려면 `susato-desktop-companion` 폴더에서 터미널을 열고 `python3 install.py`를 실행합니다. Windows에서는 `py install.py`를 실행합니다. 설치 파일로 설치했다면 응용 프로그램 폴더나 시작 메뉴에서 열면 됩니다.
+**Quit**으로 끝낸 뒤 다시 켜는 방법:
+
+- **Mac, Linux:** 터미널을 열고 `python3 ~/susato-desktop-companion/install.py`를 실행합니다.
+- **Windows:** 스사토 폴더에서 터미널을 열고 `py install.py`를 실행합니다.
+- **설치 파일로 설치한 경우:** 응용 프로그램 폴더나 시작 메뉴에서 엽니다.
 
 ## Codex에서 쓰기
 
@@ -135,7 +139,7 @@ curl -fsSL --create-dirs --output-dir ~/.codex/pets/susato -O "https://raw.githu
 <summary><b>Windows를 쓰거나 터미널을 쓰지 않을 때</b></summary>
 
 1. [pet.json](assets/codex/susato/pet.json)을 열고 파일 오른쪽 위에 있는 다운로드 버튼을 누릅니다. [spritesheet.png](assets/codex/susato/spritesheet.png)도 똑같이 내려받습니다.
-2. 홈 폴더에 있는 `.codex` 폴더를 열고, 그 안의 `pets` 폴더를 엽니다. `pets` 폴더가 없으면 직접 만듭니다. Mac에서 `.codex` 폴더가 보이지 않으면 `Command+Shift+.`를 누릅니다.
+2. 홈 폴더(Windows에서는 `C:\Users\사용자 이름`)에 있는 `.codex` 폴더를 열고, 그 안의 `pets` 폴더를 엽니다. `pets` 폴더가 없으면 직접 만듭니다. Mac에서 `.codex` 폴더가 보이지 않으면 `Command+Shift+.`를 누릅니다.
 3. 그 안에 `susato`라는 폴더를 만들고, 내려받은 파일 두 개를 넣습니다.
 4. 위와 같은 방법으로 Susato를 고릅니다.
 
@@ -148,7 +152,7 @@ curl -fsSL --create-dirs --output-dir ~/.codex/pets/susato -O "https://raw.githu
 
 1. 스사토의 메뉴에서 **Start at login**을 끄고 **Quit**을 누릅니다.
 2. `susato-desktop-companion` 폴더를 지웁니다. 위의 순서대로 설치했다면 Mac과 Linux에서는 홈 폴더에 있고, Windows에서는 압축을 푼 곳에 있습니다.
-3. 저장된 설정까지 지우려면 홈 폴더의 `.coding-pet` 폴더도 지웁니다. Mac에서 폴더가 보이지 않으면 `Command+Shift+.`를 누릅니다.
+3. 저장된 설정까지 지우려면 홈 폴더(Windows에서는 `C:\Users\사용자 이름`)의 `.coding-pet` 폴더도 지웁니다. Mac에서 폴더가 보이지 않으면 `Command+Shift+.`를 누릅니다.
 
 </details>
 
@@ -182,10 +186,10 @@ curl -fsSL --create-dirs --output-dir ~/.codex/pets/susato -O "https://raw.githu
 
 스사토를 맞아 주셔서 감사합니다. 스사토 덕분에 하루가 조금 더 즐거워졌다면 ⭐ 별을 눌러 주세요. 다른 〈역전재판〉 팬들이 스사토를 찾는 데 도움이 됩니다.
 
-## License
+## Credits and licence
 
-미코토바 스사토(御琴羽 寿沙都)는 CAPCOM의 〈역전재판〉 시리즈 중 〈대역전재판〉에 등장하는 인물입니다.
+Susato Mikotoba (御琴羽 寿沙都) is a character from *The Great Ace Attorney Chronicles*, part of CAPCOM's *Ace Attorney* series.
 
-코드는 [MIT License](LICENSE)에 따라 자유롭게 쓸 수 있습니다. 스사토 캐릭터와 그림은 MIT License에 포함되지 않습니다.
+The code is under the [MIT licence](LICENSE). It doesn't cover Susato or her pictures.
 
-코드를 고치거나 직접 빌드하는 방법은 [개발 문서(영어)](docs/DEVELOPMENT.md)에 있습니다.
+To change the code or build the app yourself, see the [development guide](docs/DEVELOPMENT.md).

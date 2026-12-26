@@ -6,7 +6,7 @@
 
 Susato Mikotoba (御琴羽 寿沙都) from *The Great Ace Attorney*, on your desktop.
 
-**English** · [한국어](README.ko.md)
+**English** · [한국어](README.ko.md) · [Русский](README.ru.md) · [日本語](README.ja.md)
 
 [Install](#install) · [How to use](#how-to-use) · [Codex](#susato-in-codex)
 
@@ -87,7 +87,7 @@ The installer isn't registered with Apple or Microsoft, so your computer may war
 
 </details>
 
-Don't delete the `susato-desktop-companion` folder. She runs from it.
+If you installed from Terminal or the ZIP, don't delete the `susato-desktop-companion` folder. She runs from it.
 
 ## How to use
 
@@ -101,7 +101,11 @@ Right-click her for the menu. Her icon in the menu bar or taskbar opens it too.
 - **Half size:** makes her smaller, if you want more room.
 - **Start at login:** she starts with your computer.
 
-After **Quit**, open Terminal in her folder and run `python3 install.py` to bring her back (on Windows, `py install.py`). If you used the installer, open her from Applications or the Start menu.
+To bring her back after **Quit**:
+
+- **Mac or Linux:** open Terminal and run `python3 ~/susato-desktop-companion/install.py`.
+- **Windows:** open Terminal in her folder and run `py install.py`.
+- **If you used the installer:** open her from Applications or the Start menu.
 
 ## Susato in Codex
 
@@ -134,7 +138,7 @@ Then choose her.
 <summary><b>Windows, or without Terminal</b></summary>
 
 1. Open [pet.json](assets/codex/susato/pet.json) and choose the download button at the top right of the file. Do the same with [spritesheet.png](assets/codex/susato/spritesheet.png).
-2. In your home folder, open `.codex`, then `pets`. If there is no `pets` folder, make one. If you can't see `.codex` on a Mac, press `Command+Shift+.`
+2. In your home folder (on Windows, `C:\Users\your name`), open `.codex`, then `pets`. If there is no `pets` folder, make one. If you can't see `.codex` on a Mac, press `Command+Shift+.`
 3. Make a folder named `susato` in there and put both files in it.
 4. Choose her the same way as above.
 
@@ -147,7 +151,7 @@ Then choose her.
 
 1. Turn off **Start at login** in her menu, then choose **Quit**.
 2. Delete the `susato-desktop-companion` folder. On a Mac or Linux it is in your home folder. On Windows it is where you extracted the ZIP.
-3. To erase her saved settings too, delete the `.coding-pet` folder in your home folder. If you can't see it on a Mac, press `Command+Shift+.`
+3. To erase her saved settings too, delete the `.coding-pet` folder in your home folder (on Windows, `C:\Users\your name`). If you can't see it on a Mac, press `Command+Shift+.`
 
 </details>
 
