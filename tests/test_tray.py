@@ -3,11 +3,13 @@ from pathlib import Path
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
+import pytest
 from PySide6.QtGui import QIcon, QPixmap
 from PySide6.QtWidgets import QApplication, QDialog, QDialogButtonBox, QLabel, QSystemTrayIcon
 
 from app.config.settings import Settings
 from app.main import Companion
+from app.rendering.menu_panel import MenuPanel
 from app.rendering.tray import (
     MENU_ABOUT,
     MENU_COMPACT,
@@ -231,11 +233,13 @@ def _icon() -> QIcon:
     return QIcon(pix)
 
 
-def test_macos_tray_does_not_install_native_context_menu(monkeypatch):
+@pytest.mark.parametrize("platform", ["darwin", "win32"])
+def test_mac_and_windows_open_the_drawn_menu(monkeypatch, platform):
     app = QApplication.instance() or QApplication([])
-    monkeypatch.setattr("app.rendering.tray.sys.platform", "darwin")
+    monkeypatch.setattr("app.rendering.tray.sys.platform", platform)
     tray = QSystemTrayIcon(_icon())
     menu = assign_tray_menu(tray, _callbacks(show_enabled=lambda: True), None)
+    assert isinstance(menu, MenuPanel)
     assert tray.contextMenu() is None
     assert tray._desktop_companion_menu is menu
     tray.hide()
@@ -253,6 +257,19 @@ def test_popup_tray_menu_opens_on_click_not_middle(monkeypatch):
     assert shown == []
     popup_tray_menu(tray, QSystemTrayIcon.ActivationReason.Trigger)
     assert len(shown) == 1
+    tray.hide()
+    _ = app
+
+
+def test_windows_double_click_leaves_the_menu_open(monkeypatch):
+    app = QApplication.instance() or QApplication([])
+    monkeypatch.setattr("app.rendering.tray.sys.platform", "win32")
+    tray = QSystemTrayIcon(_icon())
+    menu = assign_tray_menu(tray, _callbacks(), None)
+    popup_tray_menu(tray, QSystemTrayIcon.ActivationReason.Trigger)
+    popup_tray_menu(tray, QSystemTrayIcon.ActivationReason.DoubleClick)
+    assert menu.isVisible()
+    menu.hide()
     tray.hide()
     _ = app
 

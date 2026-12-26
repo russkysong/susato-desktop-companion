@@ -27,6 +27,11 @@ MENU_ABOUT = "About"
 MENU_QUIT = "Quit"
 
 
+def draws_own_menu() -> bool:
+    """Linux keeps the system menu: many of its trays report no clicks to open ours from."""
+    return sys.platform in ("darwin", "win32")
+
+
 def show_about() -> None:
     dialog = QDialog()
     dialog.setWindowTitle(MENU_ABOUT)
@@ -156,7 +161,7 @@ def install_tray(
     tray = QSystemTrayIcon(icon, parent)
     tray.setToolTip(tooltip)
     assign_tray_menu(tray, callbacks, parent)
-    if sys.platform == "darwin":
+    if draws_own_menu():
         # Qt's cocoa plugin reads -[NSEvent clickCount] while AppKit tracks the
         # native status-item menu. On macOS 14+ that event can be MouseEntered,
         # which raises NSInternalInconsistencyException and kills the process.
@@ -171,7 +176,7 @@ def assign_tray_menu(
     parent: QWidget | None,
 ) -> QMenu | MenuPanel:
     """Attach or update the menu. macOS must not use setContextMenu()."""
-    if sys.platform == "darwin":
+    if draws_own_menu():
         panel = getattr(tray, "_desktop_companion_menu", None)
         if panel is None:
             panel = tray._desktop_companion_menu = MenuPanel(callbacks, show_about)
@@ -188,7 +193,7 @@ def open_menu_beside(tray: QSystemTrayIcon | None, callbacks: TrayCallbacks, wid
     """The same menu as the icon's, opened next to her. Works without a tray."""
     menu = getattr(tray, "_desktop_companion_menu", None)
     if menu is None:
-        menu = MenuPanel(callbacks, show_about) if sys.platform == "darwin" else build_tray_menu(callbacks, widget)
+        menu = MenuPanel(callbacks, show_about) if draws_own_menu() else build_tray_menu(callbacks, widget)
     if isinstance(menu, MenuPanel):
         menu.popup_beside(widget.frameGeometry())
     else:
@@ -207,6 +212,8 @@ def popup_tray_menu(
         QSystemTrayIcon.ActivationReason.DoubleClick,
     ):
         return
+    if sys.platform == "win32" and reason == QSystemTrayIcon.ActivationReason.DoubleClick:
+        return  # the first click already opened it
     menu = getattr(tray, "_desktop_companion_menu", None) or tray.contextMenu()
     if menu is None:
         return

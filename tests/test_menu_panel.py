@@ -1,11 +1,11 @@
-"""The menu panel used on macOS."""
+"""The menu panel used on macOS and Windows."""
 
 from __future__ import annotations
 
 import pytest
 from PySide6.QtCore import QPoint, QRect, Qt
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QSystemTrayIcon
 
 from app.config.settings import Settings
 from app.main import Companion
@@ -29,6 +29,7 @@ def companion(tmp_path):
 @pytest.fixture
 def panel(companion):
     about = []
+    companion.tray = companion.tray or QSystemTrayIcon()  # without one she cannot be hidden
     result = MenuPanel(companion._tray_callbacks(), lambda: about.append(True))
     result.about = about
     yield result
@@ -59,6 +60,13 @@ def test_every_control_works(companion, panel):
     panel.button("About").click()
     panel.button("Quit").click()
     assert panel.about == [True] and quits == [True]
+
+
+def test_going_to_another_app_closes_it_on_windows(panel, monkeypatch):
+    monkeypatch.setattr("app.rendering.menu_panel.sys.platform", "win32")
+    panel.popup(QPoint(300, 0))
+    panel._on_focus_window(None)
+    assert not panel.isVisible()
 
 
 def test_every_motion_has_its_picture(panel):

@@ -1,9 +1,10 @@
-"""The macOS menu-bar menu, drawn by the app: her ink portrait over a few rows."""
+"""The menu on macOS and Windows, drawn by the app: her ink portrait over a few rows."""
 
 from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
+import sys
 import time
 
 from PySide6.QtCore import QEvent, QPoint, QPointF, QRect, QRectF, QSize, Qt
@@ -212,6 +213,7 @@ class MenuPanel(QWidget):
         outer.setContentsMargins(0, 0, 0, 0)
         outer.setSpacing(0)
         outer.setSizeConstraint(QHBoxLayout.SizeConstraint.SetFixedSize)
+        QApplication.instance().focusWindowChanged.connect(self._on_focus_window)
 
     # ------------------------------------------------------------ building
 
@@ -221,6 +223,7 @@ class MenuPanel(QWidget):
             return  # nothing is built until the menu is first opened
         shown = self.callbacks.show_enabled()
         self._show.setChecked(shown)
+        self._show.setEnabled(self.callbacks.can_hide())
         until = self.callbacks.hidden_until()
         self._hide_hour.note = f"until {until}" if until else ""
         self._hide_hour.setEnabled(shown)
@@ -346,6 +349,13 @@ class MenuPanel(QWidget):
         self._side.hide()
         self._fit(position - QPoint(WIDTH // 2, 0))
         self.show()
+        if sys.platform == "win32":
+            # Windows tells a popup about clicks in other apps only while it is the active window.
+            self.activateWindow()
+
+    def _on_focus_window(self, window: object) -> None:
+        if sys.platform == "win32" and window is None and self.isVisible():
+            self.hide()
 
     def popup_beside(self, her: QRect) -> None:
         screen = (QApplication.screenAt(her.center()) or QApplication.primaryScreen()).availableGeometry()

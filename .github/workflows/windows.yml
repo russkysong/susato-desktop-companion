@@ -41,6 +41,8 @@ jobs:
           if (-not (Get-Process $name -ErrorAction SilentlyContinue)) { throw "She did not stay open" }
           Get-Content "$state\runtime.json"
           python -c "from PIL import ImageGrab; ImageGrab.grab().save('dist/screen.png')"
+          python tools/release/check_windows_menu.py dist
+          if ($LASTEXITCODE) { throw "Her menu did not work" }
           New-Item -ItemType Directory -Force (Split-Path $login) | Out-Null
           Set-Content $login "@echo off"
           Start-Process "$folder\unins000.exe" "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART" -Wait
