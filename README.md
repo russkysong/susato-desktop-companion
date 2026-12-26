@@ -4,44 +4,37 @@
 
 # Susato Desktop Companion
 
-Susato Mikotoba (御琴羽 寿沙都), living quietly on your desktop.
+Susato Mikotoba (御琴羽 寿沙都) from *The Great Ace Attorney*, on your desktop.
 
 **English** · [한국어](README.ko.md)
 
-[Install](#install) · [Using her](#using-her) · [Codex](#susato-in-codex) · [Uninstall](#uninstall)
+[Install](#install) · [How to use](#how-to-use) · [Codex](#susato-in-codex)
 
-<img src="docs/previews/motions/standing.webp" width="220" alt="Susato standing quietly, breathing and blinking">
+<img src="docs/previews/desktop.webp" width="840" alt="Susato on a Mac desktop: she reads her book, sits down, and gets up again">
 
 </div>
 
-Susato stands in a corner of your screen, on top of your other windows. She breathes, takes short walks, and now and then stops for tea or a few pages of her book. She makes no sound and sends no notifications.
+Susato stands on your screen while you get on with your day. She isn't a coding tool, just someone to keep you company. Every now and then she takes a short walk, stops for tea, or opens her book. That's it.
 
 <p align="center">
-<img src="docs/previews/motions/walk.webp" width="104" alt="Walk">
-<img src="docs/previews/motions/sit.webp" width="104" alt="Sit down">
-<img src="docs/previews/motions/tea.webp" width="104" alt="Drink tea">
-<img src="docs/previews/motions/read.webp" width="104" alt="Read">
-<img src="docs/previews/motions/think.webp" width="104" alt="Think">
-<img src="docs/previews/motions/yawn.webp" width="104" alt="Sleepy">
-<img src="docs/previews/motions/big-yawn.webp" width="104" alt="Yawn">
-<img src="docs/previews/motions/smile.webp" width="104" alt="Smile">
-<img src="docs/previews/motions/giggle.webp" width="104" alt="Giggle">
-<img src="docs/previews/motions/delighted.webp" width="104" alt="Delighted">
-<img src="docs/previews/motions/determined.webp" width="104" alt="Determined">
-<img src="docs/previews/motions/surprised.webp" width="104" alt="Surprised">
-<img src="docs/previews/motions/worry.webp" width="104" alt="Worried">
+<img src="docs/previews/motions/walk.webp" width="150" alt="Walk">
+<img src="docs/previews/motions/sit.webp" width="150" alt="Sit down">
+<img src="docs/previews/motions/tea.webp" width="150" alt="Drink tea">
+<img src="docs/previews/motions/read.webp" width="150" alt="Read">
+<img src="docs/previews/motions/think.webp" width="150" alt="Think">
+<img src="docs/previews/motions/yawn.webp" width="150" alt="Sleepy">
+<img src="docs/previews/motions/big-yawn.webp" width="150" alt="Yawn">
+<img src="docs/previews/motions/smile.webp" width="150" alt="Smile">
+<img src="docs/previews/motions/giggle.webp" width="150" alt="Giggle">
+<img src="docs/previews/motions/delighted.webp" width="150" alt="Delighted">
+<img src="docs/previews/motions/determined.webp" width="150" alt="Determined">
+<img src="docs/previews/motions/surprised.webp" width="150" alt="Surprised">
+<img src="docs/previews/motions/worry.webp" width="150" alt="Worried">
 </p>
-
-## Features
-
-- **A life of her own.** Every 12 to 25 seconds she does something at random, with a short walk in between.
-- **Easy to put away.** Hide her for an hour, or until you want her back.
-- **A gentle focus timer.** She reads and thinks while you work for 25 or 50 minutes, then waits for your click to start the tea. No sound and no pop-ups.
-- **More than one screen.** She stays where you put her, even after a restart.
 
 ## Install
 
-Run her from the code. You can read everything first, and no warning appears. Choose your computer:
+Choose your computer.
 
 <details open>
 <summary><b>Mac</b></summary>
@@ -55,7 +48,7 @@ You need macOS 14 or newer.
    curl -fsSL https://raw.githubusercontent.com/russkysong/susato-desktop-companion/main/install.sh | bash
    ```
 
-If your Mac needs Python or Apple's free command line tools first, the script opens the right page or window and waits while you install them. Then Susato appears near the bottom of your screen. You can [read the script](install.sh) before you run it.
+If Python or Apple's command line tools are missing, the script opens their installer and waits for you. When it finishes, Susato appears near the bottom of your screen. You can [read the script](install.sh) first.
 
 </details>
 
@@ -87,49 +80,65 @@ curl -fsSL https://raw.githubusercontent.com/russkysong/susato-desktop-companion
 <details>
 <summary><b>Installer, without Python (not recommended)</b></summary>
 
-There is also an installer that needs no Python. It isn't registered with Apple or Microsoft, so your computer may warn you the first time.
+The installer isn't registered with Apple or Microsoft, so your computer may warn you the first time.
 
 - **Mac:** open [Susato for Mac](https://github.com/russkysong/susato-desktop-companion/releases/latest/download/Susato-Mac.dmg) and drag **Susato Desktop Companion** onto **Applications**. If macOS blocks her, choose **Done**, open **System Settings > Privacy & Security**, and choose **Open Anyway**.
 - **Windows:** open [Susato for Windows](https://github.com/russkysong/susato-desktop-companion/releases/latest/download/Susato-Windows-Setup.exe) and follow the steps. If a blue warning appears, choose **More info**, then **Run anyway**.
 
 </details>
 
-Keep her folder, because she runs from it. She was made and tested on a Mac. She has not been tried on a real Windows or Linux computer yet.
+Don't delete the `susato-desktop-companion` folder. She runs from it.
 
-## Using her
+## How to use
 
-- **Click** her and she smiles.
-- **Drag** her anywhere.
-- **Right-click** her to open the menu. Her icon in the menu bar opens it too.
+Right-click her for the menu. Her icon in the menu bar or taskbar opens it too.
 
-<p align="center"><img src="docs/previews/companion-menu.png" width="240" alt="Susato's menu"></p>
+<p align="center"><img src="docs/previews/menu.webp" width="640" alt="Right-click Susato, open Motions and choose Drink tea, and she drinks her tea"></p>
 
-- **Hide for an hour:** she comes back by herself.
-- **Motions:** pick one and see it now.
-- **Tea break:** start a focus round, or have her stop for tea every hour or 2 hours. It is off at first.
-- **Compact size:** half as big.
+- **Hide 1 hour:** she comes back by herself.
+- **Motions:** pick one to see it now.
+- **Tea break:** set 25 or 50 minutes, and she reads and thinks while you work. When the time is up, click her and she has her tea while you take a break. You can also just have her drink tea every hour or 2 hours.
+- **Half size:** makes her smaller, if you want more room.
 - **Start at login:** she starts with your computer.
 
 After **Quit**, open Terminal in her folder and run `python3 install.py` to bring her back (on Windows, `py install.py`). If you used the installer, open her from Applications or the Start menu.
 
 ## Susato in Codex
 
-She can also be your pet in Codex on your computer. You don't need the desktop app for this.
+If you use Codex on your computer, you can have her there too, through its "pets" feature. You don't need to install this app.
 
 <p align="center">
-<img src="docs/previews/codex/working.webp" width="96" alt="Working: Susato in Codex">
-<img src="docs/previews/codex/reviewing.webp" width="96" alt="Reviewing: Susato in Codex">
-<img src="docs/previews/codex/waiting.webp" width="96" alt="Waiting for you: Susato in Codex">
-<img src="docs/previews/codex/done.webp" width="96" alt="Done: Susato in Codex">
-<img src="docs/previews/codex/stuck.webp" width="96" alt="Stuck: Susato in Codex">
+<img src="docs/previews/codex/working.webp" width="132" alt="Working: Susato in Codex">
+<img src="docs/previews/codex/reviewing.webp" width="132" alt="Reviewing: Susato in Codex">
+<img src="docs/previews/codex/waiting.webp" width="132" alt="Waiting for you: Susato in Codex">
+<img src="docs/previews/codex/done.webp" width="132" alt="Done: Susato in Codex">
+<img src="docs/previews/codex/stuck.webp" width="132" alt="Stuck: Susato in Codex">
 </p>
 
-Codex pets get only a few pictures per motion, so she moves more simply here than on your desktop.
+Codex allows only a few pictures per motion, so she moves less smoothly there.
 
-1. Open [her Codex folder](assets/codex/susato) and download `pet.json` and `spritesheet.png`.
-2. In your home folder, open `.codex`, then `pets`. If there is no `pets` folder, make one. If you can't see `.codex` on a Mac, press Command, Shift and the period key.
+### Download her for Codex
+
+On a Mac or Linux, open Terminal, paste this line and press Return. It downloads her straight into Codex's `pets` folder.
+
+```bash
+curl -fsSL --create-dirs --output-dir ~/.codex/pets/susato -O "https://raw.githubusercontent.com/russkysong/susato-desktop-companion/main/assets/codex/susato/{pet.json,spritesheet.png}"
+```
+
+Then choose her.
+
+- **Desktop app:** open **Settings > pets**, choose Susato, and type `/pet` in the chat box. If she isn't in the list, choose **Refresh**.
+- **Terminal:** type `/pets` in Codex and choose Susato.
+
+<details>
+<summary><b>Windows, or without Terminal</b></summary>
+
+1. Open [pet.json](assets/codex/susato/pet.json) and choose the download button at the top right of the file. Do the same with [spritesheet.png](assets/codex/susato/spritesheet.png).
+2. In your home folder, open `.codex`, then `pets`. If there is no `pets` folder, make one. If you can't see `.codex` on a Mac, press `Command+Shift+.`
 3. Make a folder named `susato` in there and put both files in it.
-4. In Codex, type `/pets` and choose Susato. If she isn't in the list, restart Codex.
+4. Choose her the same way as above.
+
+</details>
 
 ## Uninstall
 
@@ -138,7 +147,7 @@ Codex pets get only a few pictures per motion, so she moves more simply here tha
 
 1. Turn off **Start at login** in her menu, then choose **Quit**.
 2. Delete the `susato-desktop-companion` folder. On a Mac or Linux it is in your home folder. On Windows it is where you extracted the ZIP.
-3. To erase her saved settings too, delete the `.coding-pet` folder in your home folder. If you can't see it on a Mac, press Command, Shift and the period key.
+3. To erase her saved settings too, delete the `.coding-pet` folder in your home folder. If you can't see it on a Mac, press `Command+Shift+.`
 
 </details>
 
@@ -153,9 +162,9 @@ Both also remove her saved settings and **Start at login**.
 </details>
 
 <details>
-<summary><b>The Codex pet</b></summary>
+<summary><b>If you used her in Codex</b></summary>
 
-1. In Codex, type `/pets` and choose another pet, or type `/pets off`.
+1. In the desktop app, open **Settings > pets** and choose another one. In the terminal, type `/pets off`.
 2. Open the `.codex` folder in your home folder, then `pets`, and delete the `susato` folder.
 
 </details>
@@ -164,12 +173,18 @@ Both also remove her saved settings and **Start at login**.
 
 Trucy Wright (成歩堂 みぬき) is the next companion.
 
-## More
+<p align="center">
+<img src="docs/previews/trucy.webp" width="520" alt="Trucy Wright's hat trick: Mr. Hat pops out of a bundle and she puts her hat on him">
+</p>
 
-- [Development guide](docs/DEVELOPMENT.md): running from source, settings, artwork and tests
+## Thank you
+
+Thanks for having her. If she makes your day a little nicer, a star ⭐ helps other *Ace Attorney* fans find her.
 
 ## Credits and licence
 
 Susato Mikotoba (御琴羽 寿沙都) is a character from *The Great Ace Attorney Chronicles*, part of CAPCOM's *Ace Attorney* series.
 
-The code is under the [MIT licence](LICENSE). It covers the code, not Susato or her pictures.
+The code is under the [MIT licence](LICENSE). It doesn't cover Susato or her pictures.
+
+To change the code or build the app yourself, see the [development guide](docs/DEVELOPMENT.md).

@@ -54,8 +54,8 @@ def test_every_control_works(companion, panel):
     assert not companion._show_enabled
     panel.refresh()
     assert not panel.button("Walk").isEnabled()
-    panel.button("Compact size").click()
-    assert companion.settings.sprite_scale == (2 if not panel.button("Compact size").isChecked() else 1)
+    panel.button("Half size").click()
+    assert companion.settings.sprite_scale == (2 if not panel.button("Half size").isChecked() else 1)
     panel.button("About").click()
     panel.button("Quit").click()
     assert panel.about == [True] and quits == [True]

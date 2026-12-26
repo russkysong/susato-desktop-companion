@@ -48,7 +48,7 @@ def test_menu_holds_only_the_everyday_items():
     menu = build_tray_menu(_callbacks())
     labels = [a.text() for a in menu.actions() if not a.isSeparator()]
     assert labels == [
-        "Susato", MENU_SHOW, "Hide for an hour", "Motions", "Tea break",
+        "Susato", MENU_SHOW, "Hide 1 hour", "Motions", "Tea break",
         MENU_COMPACT, "Start at login", "About", "Quit",
     ]
     assert not menu.actions()[0].isEnabled()

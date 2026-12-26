@@ -246,7 +246,7 @@ with tempfile.TemporaryDirectory() as folder:
             assert not companion.overlay.isVisible()
             show.click()
             assert companion.overlay.isVisible()
-            menu.button("Compact size").click()  # starts compact
+            menu.button("Half size").click()  # starts compact
             assert companion.settings.sprite_scale == 2
             companion.tick()
             companion._on_position_changed(100, 100)

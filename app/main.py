@@ -44,7 +44,7 @@ FOCUS_POLL_MS = 500
 IDLE_VARIANT_REROLL_S = 22.0
 # Gap (s) between random one-shot moments (user asked for them often).
 MOMENT_GAP_S = (12.0, 25.0)
-# Decoded frames kept: at Compact size all of standing fits, so it is unpacked
+# Decoded frames kept: at Half size all of standing fits, so it is unpacked
 # once instead of on every frame; at Full size the last 95 frames do.
 FRAME_CACHE_BYTES = 75_000_000
 SMALL_FRAME_BYTES = 200_000
@@ -598,7 +598,7 @@ class Companion:
         return self._images[path]
 
     def _forget_other_clips(self, clip: AnimationClip | None) -> None:
-        """Keep only the current clip's frames, and at Compact size standing's."""
+        """Keep only the current clip's frames, and at Half size standing's."""
         if clip is self._cached_clip or clip is None:
             return
         self._cached_clip = clip

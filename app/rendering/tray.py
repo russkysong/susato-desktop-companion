@@ -18,8 +18,8 @@ from app.rendering.menu_panel import MOTIONS, TEA_CHOICES, MenuPanel
 logger = logging.getLogger("desktop_companion")
 
 MENU_SHOW = "Show companion"
-MENU_HIDE_HOUR = "Hide for an hour"
-MENU_COMPACT = "Compact size"
+MENU_HIDE_HOUR = "Hide 1 hour"
+MENU_COMPACT = "Half size"
 MENU_LOGIN = "Start at login"
 MENU_TEA = "Tea break"
 MENU_MOTIONS = "Motions"
